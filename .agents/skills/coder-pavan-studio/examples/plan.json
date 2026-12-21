@@ -1,0 +1,8 @@
+{
+  "seconds": 8,
+  "width": 720,
+  "voice": null,
+  "scenes": [[3,"phone.jpg"],[5.5,"server.jpg"],[8,"laptop.jpg"]],
+  "captions": [[0.1,2.8,"Phone se photo upload ki."],[3,5.35,"Copy server par gayi."],[5.5,7.9,"Ab laptop se bhi kholo."]],
+  "cues": [{"at":0.3,"kind":"tap"},{"at":2.78,"kind":"swish"},{"at":5.5,"kind":"reveal"}]
+}

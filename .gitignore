@@ -1,0 +1,41 @@
+# Python & Virtualenv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Secrets & API Credentials (NEVER commit these to GitHub!)
+.env
+.env.*
+!.env.example
+credentials/
+*client_secret*.json
+*token*.json
+
+# Local Runtime State, DB, Media & Renders
+data/automation.db
+data/automation.db-wal
+data/automation.db-shm
+data/voice_previews/
+data/image_cache/
+data/viral_topics.json
+output/
+projects/
+temp/
+inputs/uploads/
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.srt
+
+# Node caches (skill assets & scripts stay tracked, node_modules ignored)
+node_modules/
+.agents/**/node_modules/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini

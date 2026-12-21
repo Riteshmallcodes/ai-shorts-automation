@@ -1,0 +1,1767 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coder Pavan · AI Growth Studio (YT + IG)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090B;
+      --sidebar: #101014;
+      --card: rgba(24, 24, 27, 0.78);
+      --card-solid: #18181B;
+      --card-hover: rgba(39, 39, 42, 0.65);
+      --purple: #8B5CF6;
+      --purple-soft: rgba(139, 92, 246, 0.14);
+      --blue: #3B82F6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --success: #22C55E;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --error: #EF4444;
+      --error-soft: rgba(239, 68, 68, 0.14);
+      --ink: #FAFAFA;
+      --muted: #A1A1AA;
+      --border: #27272A;
+      --radius: 14px;
+      --glass: blur(14px);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(900px 420px at 18% -8%, rgba(139, 92, 246, 0.13), transparent 65%),
+        radial-gradient(760px 380px at 85% 0%, rgba(59, 130, 246, 0.10), transparent 60%),
+        var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    a { color: var(--blue); text-decoration: none; }
+
+    /* TOP BAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 62px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(9, 9, 11, 0.86);
+      backdrop-filter: var(--glass);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      box-shadow: 0 0 22px rgba(139, 92, 246, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+    .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* PILLS & BADGES */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill.sm { padding: 3px 9px; font-size: 11px; }
+    .pill.purple { border-color: rgba(139, 92, 246, 0.45); background: var(--purple-soft); color: #C4B5FD; }
+    .pill.blue { border-color: rgba(59, 130, 246, 0.45); background: var(--blue-soft); color: #93C5FD; }
+    .pill.success { border-color: rgba(34, 197, 94, 0.45); background: var(--success-soft); color: #86EFAC; }
+    .pill.warn { border-color: rgba(245, 158, 11, 0.45); background: var(--warning-soft); color: #FCD34D; }
+    .pill.error { border-color: rgba(239, 68, 68, 0.45); background: var(--error-soft); color: #FCA5A5; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); display: inline-block; }
+    .dot.warn { background: var(--warning); }
+    .dot.err { background: var(--error); }
+    .dot.muted { background: var(--muted); }
+    .dot.pulse { background: var(--purple); box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.25); }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1F1F24;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: #3F3F46; background: #27272D; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      border-color: rgba(139, 92, 246, 0.6);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(139, 92, 246, 0.25);
+    }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.success { background: var(--success-soft); border-color: rgba(34, 197, 94, 0.45); color: #86EFAC; }
+    .btn.purple { background: var(--purple-soft); border-color: rgba(139, 92, 246, 0.45); color: #DDD6FE; }
+    .btn.danger { background: var(--error-soft); border-color: rgba(239, 68, 68, 0.4); color: #FCA5A5; }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { color: var(--ink); border-color: #3F3F46; }
+
+    /* LAYOUT */
+    .shell {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      min-height: calc(100vh - 62px);
+    }
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .nav-btn:hover { color: var(--ink); background: rgba(255, 255, 255, 0.04); }
+    .nav-btn.active {
+      color: var(--ink);
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.18), rgba(59, 130, 246, 0.08));
+      border-color: rgba(139, 92, 246, 0.35);
+      font-weight: 600;
+    }
+    .nav-left { display: flex; align-items: center; gap: 9px; }
+    .nav-badge {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .sidebar-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sidebar-box div { margin-top: 4px; }
+
+    .main {
+      padding: 20px 26px 40px;
+      max-width: 1380px;
+      width: 100%;
+    }
+
+    /* TOP NEXT-VIDEO SCHEDULE BANNER (ALWAYS VISIBLE) */
+    .next-banner {
+      background:
+        linear-gradient(125deg, rgba(139, 92, 246, 0.16), rgba(59, 130, 246, 0.10) 55%, rgba(24, 24, 27, 0.9));
+      backdrop-filter: var(--glass);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1.35fr 1.65fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .next-countdown {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .slot-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .slot-chip {
+      background: rgba(9, 9, 11, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      transition: border-color 0.15s;
+    }
+    .slot-chip.is-next {
+      border-color: var(--purple);
+      background: rgba(139, 92, 246, 0.14);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.15);
+    }
+    .slot-chip .st-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--ink); }
+    .slot-chip .st-pil { font-size: 11px; color: #C4B5FD; font-weight: 600; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slot-chip .st-times { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+    /* ACTIVE RENDER LIVE BANNER */
+    .active-banner {
+      display: none;
+      background: rgba(24, 24, 27, 0.88);
+      backdrop-filter: var(--glass);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .active-banner.show { display: block; }
+    .progress-track {
+      height: 8px;
+      background: #09090B;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--purple), var(--blue), var(--success));
+      transition: width 0.4s ease;
+    }
+    .stage-steps { display: flex; gap: 6px; flex-wrap: wrap; }
+    .stage-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: #09090B;
+    }
+    .stage-pill.current { border-color: var(--blue); color: #93C5FD; background: var(--blue-soft); }
+    .stage-pill.done { border-color: var(--success); color: #86EFAC; background: var(--success-soft); }
+
+    /* BENTO GRID & CARDS */
+    .bento-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      backdrop-filter: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .card-hd h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+    .stat-card .k { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-card .v { font-size: 26px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+    .stat-card .s { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    /* FORMS */
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #09090B;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--purple); }
+    textarea { min-height: 92px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .row-form { display: grid; grid-template-columns: 1fr 220px auto; gap: 10px; align-items: center; }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #09090B;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .switch-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--purple); margin: 0; }
+
+    /* FILTER + TABLE */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .fchip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #09090B;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fchip.active { border-color: var(--purple); background: var(--purple-soft); color: var(--ink); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      padding: 10px 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 12px 10px; border-bottom: 1px solid rgba(39, 39, 42, 0.7); vertical-align: top; font-size: 13px; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    /* VOICE / STYLE / VIRAL CARDS */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .item-card {
+      background: #09090B;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .item-card.selected { border-color: var(--purple); box-shadow: 0 0 20px rgba(139, 92, 246, 0.16); }
+
+    /* VIDEO DETAILS */
+    .details-grid { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: start; }
+    .rating-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .rate-box {
+      background: #09090B;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      text-align: center;
+    }
+    .rate-box .rk { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+    .rate-box .rv { font-size: 18px; font-weight: 800; color: var(--success); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+    .cut-row {
+      background: #09090B;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .log-box {
+      background: #09090B;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 520px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+    .log-line { padding: 4px 0; border-bottom: 1px solid rgba(39, 39, 42, 0.5); }
+
+    .info-note {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .small { font-size: 12px; color: var(--muted); }
+    .hidden { display: none !important; }
+
+    dialog {
+      background: var(--card-solid);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      max-width: 440px;
+      width: 92%;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); }
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 60;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: #18181B;
+      border: 1px solid var(--purple);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1020px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .next-banner { grid-template-columns: 1fr; }
+      .slot-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bento-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .details-grid, .grid-2, .grid-3, .row-form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">CP</div>
+      <div>
+        <div class="brand-title">Coder Pavan · AI Growth Studio</div>
+        <div class="brand-sub">4 Daily IST Slots · Direct Public Upload · YouTube + Instagram Reels</div>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <span id="schedPill" class="pill purple"><span class="dot muted"></span><span>Loading...</span></span>
+      <span id="ytPill" class="pill success"><span class="dot warn"></span><span>YT: Checking...</span></span>
+      <span id="igPill" class="pill blue"><span class="dot warn"></span><span>IG: Checking...</span></span>
+      <button class="icon-btn" title="Refresh" onclick="refreshState(true).then(() => showToast('Refreshed!'))">↻</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <nav class="nav-list">
+          <button class="nav-btn active" data-tab="videos" onclick="switchTab('videos')">
+            <span class="nav-left"><span>Studio Desk</span></span>
+            <span class="nav-badge" id="navCountVideos">0</span>
+          </button>
+          <button class="nav-btn" data-tab="viral" onclick="switchTab('viral')">
+            <span class="nav-left"><span>Viral Radar</span></span>
+            <span class="nav-badge" id="navCountViral">0</span>
+          </button>
+          <button class="nav-btn" data-tab="details" onclick="switchTab('details')">
+            <span class="nav-left"><span>Video Inspector</span></span>
+            <span class="nav-badge" id="navDetailsBadge">-</span>
+          </button>
+          <button class="nav-btn" data-tab="studio" onclick="switchTab('studio')">
+            <span class="nav-left"><span>Voices &amp; Styles</span></span>
+            <span class="nav-badge" id="navVoiceCount">16</span>
+          </button>
+          <button class="nav-btn" data-tab="schedule" onclick="switchTab('schedule')">
+            <span class="nav-left"><span>4x Daily &amp; Accounts</span></span>
+            <span class="nav-badge" id="navCountSched">4/d</span>
+          </button>
+          <button class="nav-btn" data-tab="logs" onclick="switchTab('logs')">
+            <span class="nav-left"><span>Activity Logs</span></span>
+            <span class="nav-badge" id="navCountLogs">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-box">
+        <div style="font-weight:700;color:var(--ink);margin-bottom:6px">Connected Accounts</div>
+        <div id="sidebarChannel">YouTube: Checking...</div>
+        <div id="sidebarIg">Instagram: Checking...</div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+          <div>YT CTA: <strong id="sidebarCta" style="color:var(--ink)">Coder Pavan</strong></div>
+          <div>IG CTA: <strong id="sidebarIgCta" style="color:#C4B5FD">@abcd_coder</strong></div>
+          <div>Voice: <strong id="sidebarVoice" style="color:var(--ink)">gem_charon</strong></div>
+          <div>Style: <strong id="sidebarStyle" style="color:var(--ink)">Auto-Mix</strong></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <!-- TOP LIVE NEXT-VIDEO COUNTDOWN + 4 DAILY IST SLOTS -->
+      <section class="next-banner">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <span class="pill sm purple"><span class="dot pulse"></span> <span id="topNextBadge">NEXT AUTO-VIDEO</span></span>
+            <span class="pill sm blue" id="topDayPriority">Today Priority</span>
+          </div>
+          <div class="next-countdown mono" id="topNextTimer">--:--:--</div>
+          <div class="small" id="topNextDetail" style="margin-top:4px;color:var(--ink)">
+            Calculating next 4-slot IST upload window...
+          </div>
+        </div>
+
+        <div class="slot-strip" id="dailySlotStrip"></div>
+      </section>
+
+      <!-- LIVE RENDERING PROGRESS BANNER -->
+      <div id="activeBanner" class="active-banner">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span class="pill sm blue"><span class="dot pulse"></span> AI PIPELINE RUNNING</span>
+              <span class="pill sm purple mono" id="activePctBadge">10%</span>
+              <span class="small mono" id="activeElapsedBadge">00:00</span>
+            </div>
+            <div style="font-size:16px;font-weight:700" id="activeTitle">Working on video...</div>
+            <div class="small" id="activeStage">Initializing...</div>
+          </div>
+          <div style="text-align:right">
+            <div class="small" id="cdLabel">READY IN</div>
+            <div class="mono" id="cdDigits" style="font-size:24px;font-weight:800;color:#93C5FD">02:30</div>
+            <div class="small mono" id="cdReadyClock">--:--</div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="activeProgressBar"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="stage-steps" id="activeStageSteps">
+            <span class="stage-pill" data-stage="researching">1. World Research</span>
+            <span class="stage-pill" data-stage="scripting">2. Script &amp; Rate</span>
+            <span class="stage-pill" data-stage="voicing">3. AI Voice</span>
+            <span class="stage-pill" data-stage="rendering">4. Dual Render</span>
+            <span class="stage-pill" data-stage="uploading">5. Direct Public (YT + IG)</span>
+          </div>
+          <button id="cancelBatchBtn" class="btn danger sm hidden" onclick="cancelBatch()">Cancel Queue</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: STUDIO DESK -->
+      <section id="tab-videos">
+        <div class="bento-stats">
+          <div class="card stat-card">
+            <div class="k">Total Generated</div>
+            <div class="v" id="stTotal">0</div>
+            <div class="s">30-Day Goal: 120 Videos</div>
+          </div>
+          <div class="card stat-card">
+            <div class="k">YouTube Public</div>
+            <div class="v" id="stUploadedYT" style="color:var(--success)">0</div>
+            <div class="s">CTA: Subscribe Coder Pavan</div>
+          </div>
+          <div class="card stat-card">
+            <div class="k">Instagram Reels</div>
+            <div class="v" id="stUploadedIG" style="color:#C4B5FD">0</div>
+            <div class="s">CTA: Follow @abcd_coder</div>
+          </div>
+          <div class="card stat-card">
+            <div class="k">Growth Target</div>
+            <div class="v" style="color:#93C5FD;font-size:20px">80%+ APV</div>
+            <div class="s">70%+ Stayed · 2%+ Shares/Saves</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-hd" style="margin-bottom:10px">
+            <h2>Instant AI Create &amp; Direct Public Upload (YT + IG)</h2>
+            <span class="pill sm success">25–40s · 0–2s Hook · Mode A Photo Story Ready</span>
+          </div>
+          <div class="row-form">
+            <input id="manualTopic" placeholder="Optional topic (blank chhodenge toh AI uploaded photos ya world Tech/AI trends se pick karega)" />
+            <select id="manualStyle"></select>
+            <button id="runNowBtn" class="btn primary" onclick="triggerNow()">Generate &amp; Publish Public</button>
+          </div>
+          <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <input id="photoFilesInput" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" onchange="handlePhotoUpload(this.files)" />
+            <button class="btn purple sm" type="button" onclick="document.getElementById('photoFilesInput').click()">+ Upload 1–2 Images (Mode A · ₹0 Free)</button>
+            <span class="small" id="photoUploadHint">Optional: Upload 1–2 photos/screenshots -> Auto cutout + smooth motion + proof framing + auto-upload YT &amp; IG.</span>
+          </div>
+          <div id="uploadedPhotoPreviewRow" class="hidden" style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2>Published &amp; Rendered Videos</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn success sm" id="uploadPendingBtn" onclick="uploadAllPending()">Publish Pending YT</button>
+              <button class="btn purple sm" id="uploadPendingIgBtn" onclick="uploadAllPendingInstagram()">Publish Pending IG</button>
+              <button class="btn danger sm" onclick="resetHistoryFresh()">Clear Old History</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div style="flex:1;min-width:220px;max-width:420px">
+              <input id="searchVideos" placeholder="Search title, topic, style, YouTube or Instagram status..." oninput="renderVideosTable()" />
+            </div>
+            <div class="filter-row">
+              <button class="fchip active" data-filter="all" onclick="setVideoFilter('all')">All (<span id="fcAll">0</span>)</button>
+              <button class="fchip" data-filter="uploaded" onclick="setVideoFilter('uploaded')">Live YT / IG (<span id="fcUploaded">0</span>)</button>
+              <button class="fchip" data-filter="working" onclick="setVideoFilter('working')">Working (<span id="fcWorking">0</span>)</button>
+              <button class="fchip" data-filter="failed" onclick="setVideoFilter('failed')">Failed (<span id="fcFailed">0</span>)</button>
+            </div>
+          </div>
+
+          <div id="videosEmptyState" class="small hidden" style="text-align:center;padding:34px 12px">
+            Abhi list bilkul fresh hai! Upar <strong>Generate &amp; Publish Public</strong> click karein ya 4-Slot Daily Auto-Scheduler chalu rehne dein.
+          </div>
+
+          <div class="table-wrap" id="videosTableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Title / Topic</th>
+                  <th>Style &amp; Voice</th>
+                  <th>Platforms (Direct Public)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="videosBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: VIRAL RADAR -->
+      <section id="tab-viral" class="hidden">
+        <div class="card">
+          <div class="card-hd">
+            <div>
+              <h2>Global Tech, AI &amp; Business Viral Radar</h2>
+              <div class="small">Hacker News · Reddit · Dev.to · Google Trends IN · Global Tech/Business News</div>
+            </div>
+            <span class="pill sm blue" id="viralUpdatedPill">Ready</span>
+          </div>
+
+          <div class="row-form" style="margin-bottom:14px">
+            <input id="viralHintInput" placeholder="Optional focus (e.g. AI Agents, RAM vs ROM, MongoDB, Startup Tech)..." />
+            <select id="viralCountSelect">
+              <option value="6">6 Top Topics</option>
+              <option value="8" selected>8 Top Topics</option>
+              <option value="10">10 Top Topics</option>
+            </select>
+            <button id="scanViralBtn" class="btn primary" onclick="discoverViralTopics()">Scan World Viral Topics</button>
+          </div>
+
+          <div id="viralSignalsWrap" class="hidden" style="margin-bottom:14px">
+            <div class="small" style="margin-bottom:6px;font-weight:600">Live World Signals Pulled:</div>
+            <div id="viralSignalsList" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+          </div>
+
+          <div id="viralEmptyState" class="small" style="padding:20px;text-align:center">
+            <strong>Scan World Viral Topics</strong> par click karein to see scored topics &amp; 0–2s hooks.
+          </div>
+          <div id="viralTopicsGrid" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: VIDEO INSPECTOR -->
+      <section id="tab-details" class="hidden">
+        <div id="detailsEmptyState" class="card small" style="text-align:center;padding:32px">
+          Studio Desk mein kisi bhi video ke <strong>Details</strong> button par click karein.
+        </div>
+
+        <div id="detailsMain" class="details-grid hidden">
+          <div class="card">
+            <video id="detPlayer" controls playsinline style="width:100%;aspect-ratio:9/16;border-radius:12px;background:#000;display:block;margin-bottom:12px"></video>
+            <div id="detNoMedia" class="small hidden" style="text-align:center;padding:24px">Video file not rendered yet.</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <a id="detYtLinkBtn" href="#" target="_blank" class="btn success hidden">Watch Live on YouTube</a>
+              <a id="detIgLinkBtn" href="#" target="_blank" class="btn purple hidden">Watch Reel on Instagram</a>
+              <button id="detUploadBtn" class="btn primary" onclick="uploadYtFromDetails()">Publish Public to YouTube</button>
+              <button id="detIgBtn" class="btn purple" onclick="postFromDetailsToIg()">Publish Reel to Instagram</button>
+              <button class="btn" onclick="recreateFromDetails()">Re-Generate Same Topic (New Style)</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <div class="card-hd" style="margin-bottom:8px">
+                <h2 id="detTitle">-</h2>
+                <span class="pill sm purple" id="detIdBadge">#-</span>
+              </div>
+              <div class="small" style="margin-bottom:12px">
+                Topic: <strong id="detTopic" style="color:var(--ink)">-</strong> ·
+                Style: <strong id="detStyle" style="color:#C4B5FD">-</strong> ·
+                Voice: <strong id="detVoice" style="color:var(--ink)">-</strong> ·
+                Length: <strong id="detDuration" style="color:var(--ink)">-</strong>
+              </div>
+              <div id="detErrorBox" class="pill error hidden" style="white-space:normal;border-radius:10px;padding:10px;margin-bottom:12px;width:100%"></div>
+
+              <div class="rating-grid" id="detRatingGrid">
+                <div class="rate-box"><div class="rk">Overall</div><div class="rv" id="rtOverall">-</div></div>
+                <div class="rate-box"><div class="rk">0-2s Hook</div><div class="rv" id="rtHook">-</div></div>
+                <div class="rate-box"><div class="rk">Clarity</div><div class="rv" id="rtClarity">-</div></div>
+                <div class="rate-box"><div class="rk">Retention</div><div class="rv" id="rtRetention">-</div></div>
+                <div class="rate-box"><div class="rk">View Score</div><div class="rv" id="rtViewScore">-</div></div>
+              </div>
+              <div class="small" id="detRatingNote" style="margin-bottom:12px"></div>
+
+              <label>Caption / Description</label>
+              <div id="detDescription" style="background:#09090B;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12.5px;white-space:pre-wrap;margin-bottom:10px">-</div>
+              <div id="detTags" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd" style="margin-bottom:10px">
+                <h2>Rated Script Cuts &amp; Captions</h2>
+                <span class="pill sm blue" id="detCutsCount">0 Cuts</span>
+              </div>
+              <div id="detCutsList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd" style="margin-bottom:8px"><h2>Video Pipeline Logs</h2></div>
+              <div id="detLogsBox" class="log-box" style="max-height:220px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: VOICES, STYLES & CORE AI -->
+      <section id="tab-studio" class="hidden">
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-hd">
+            <h2>Core AI, Duration (25–40s) &amp; Platform CTAs</h2>
+            <button class="btn primary" onclick="saveStudioSettings()">Save Studio Config</button>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label>Core Niche / Focus</label>
+              <input id="cfgNiche" />
+            </div>
+            <div>
+              <label>YouTube Outro CTA Name</label>
+              <input id="cfgHandle" placeholder="Coder Pavan" />
+            </div>
+            <div>
+              <label>Instagram Outro CTA Handle</label>
+              <input id="cfgIgHandle" placeholder="@abcd_coder" />
+            </div>
+            <div>
+              <label>Language</label>
+              <select id="cfgLanguage">
+                <option value="hinglish">Hinglish (Hindi + English Tech)</option>
+                <option value="english">English (Indian / Global)</option>
+                <option value="hindi">Hindi (Clean Conversational)</option>
+              </select>
+            </div>
+            <div>
+              <label>Target Video Duration (30-Day Plan: 25–40s)</label>
+              <select id="cfgDuration">
+                <option value="28">~28 seconds (Ultra Snappy)</option>
+                <option value="32" selected>~32 seconds (Recommended 80%+ APV)</option>
+                <option value="38">~38 seconds (Deep Tech Explainer)</option>
+              </select>
+            </div>
+            <div>
+              <label>Visual Style Mode</label>
+              <select id="cfgStyle"></select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px">
+            <div class="switch-row">
+              <input type="checkbox" id="cfgSubtitles" />
+              <label for="cfgSubtitles" style="margin:0;color:var(--ink)">Show bold highlighted dynamic captions</label>
+            </div>
+            <div class="switch-row">
+              <input type="checkbox" id="cfgFallback" />
+              <label for="cfgFallback" style="margin:0;color:var(--ink)">Auto Edge-TTS fallback if Gemini TTS hits limit</label>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <label>Optional Queued Topics (one per line — next scheduled slot pops top line first)</label>
+            <textarea id="cfgQueue" placeholder="RAM aur ROM mein kya antar hai?&#10;MongoDB ki common coding mistake&#10;ChatGPT jawab kaise deta hai?&#10;Internet aakhir kaam kaise karta hai?"></textarea>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-hd">
+            <h2>Voice Testing Lab (Play &amp; 1-Click Switch)</h2>
+            <audio id="voicePreviewPlayer" controls class="hidden" style="height:34px"></audio>
+          </div>
+          <div id="voicesGrid" class="cards-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2>6 Visual Styles</h2>
+            <span class="small">Auto-Mix rotates all 6 styles so consecutive Reels never look identical</span>
+          </div>
+          <div id="stylesGrid" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: 4X DAILY SCHEDULE & CONNECTED ACCOUNTS -->
+      <section id="tab-schedule" class="hidden">
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-hd">
+            <h2>4-Video Daily IST Schedule &amp; Direct Public Publishing</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary sm" onclick="applyFourSlotPreset()">Apply Daily 4-Slot Plan (YT + IG Direct Public)</button>
+              <button class="btn purple sm" onclick="applyHourlyDualPreset()">Every 1 Hour Test Mode (60m)</button>
+            </div>
+          </div>
+
+          <div class="switch-row" style="margin-bottom:12px">
+            <input type="checkbox" id="cfgSchedEnabled" />
+            <label for="cfgSchedEnabled" style="margin:0;color:var(--ink)">Enable Autonomous Auto-Scheduler (Keep dashboard running)</label>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label>Schedule Mode</label>
+              <select id="cfgSchedMode">
+                <option value="daily">Daily 4 Fixed IST Slots (Recommended)</option>
+                <option value="interval">Repeat Every N Minutes</option>
+              </select>
+            </div>
+            <div>
+              <label>Daily Create &amp; Publish Times (24h IST)</label>
+              <input id="cfgTimes" placeholder="08:00,12:30,18:00,20:30" />
+            </div>
+            <div>
+              <label>Interval Minutes (if Interval Mode)</label>
+              <input id="cfgIntervalMin" type="number" min="5" max="1440" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:12px">
+            <div class="switch-row">
+              <input type="checkbox" id="cfgAutoYT" />
+              <label for="cfgAutoYT" style="margin:0;color:var(--ink)">Auto-Publish Public to YouTube Shorts</label>
+            </div>
+            <div class="switch-row">
+              <input type="checkbox" id="cfgAutoIG" />
+              <label for="cfgAutoIG" style="margin:0;color:var(--ink)">Auto-Publish Public to Instagram Reels</label>
+            </div>
+            <div class="switch-row">
+              <input type="checkbox" id="cfgIgShareFeed" />
+              <label for="cfgIgShareFeed" style="margin:0;color:var(--ink)">Show Reels on IG Profile Grid</label>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <button class="btn primary" onclick="saveScheduleSettings()">Save Schedule &amp; Public Auto-Upload</button>
+            <span class="small mono" id="nextRunsList"></span>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px">
+          <div class="card">
+            <div class="card-hd">
+              <h2>Direct YouTube Connection</h2>
+              <span class="pill sm success">Public Shorts · @coderpavans</span>
+            </div>
+            <p class="small" id="ytStatusDetail" style="color:var(--ink);margin-top:0"></p>
+            <label>Paste Google OAuth <code>client_secrets.json</code></label>
+            <textarea id="secretsInput" placeholder='{"web":{"client_id":"..."}}'></textarea>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn sm" onclick="saveSecrets()">Save JSON</button>
+              <button id="connectYtBtn" class="btn success sm" onclick="connectYouTube()">Connect YouTube</button>
+              <button id="disconnectYtBtn" class="btn danger sm hidden" onclick="disconnectYouTube()">Disconnect</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <h2>Direct Instagram Reels Connection</h2>
+              <span class="pill sm purple" id="igQuotaBadge">Unified Login · cloudflared</span>
+            </div>
+            <p class="small" id="igStatusDetail" style="color:var(--ink);margin-top:0"></p>
+            <div class="grid-2">
+              <div>
+                <label>Instagram / Meta Access Token</label>
+                <input id="igTokenInput" type="password" placeholder="Paste Meta token..." />
+              </div>
+              <div>
+                <label>IG User ID (optional)</label>
+                <input id="igUserIdInput" placeholder="Auto-detected" />
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button id="connectIgBtn" class="btn purple sm" onclick="connectInstagram()">Verify &amp; Connect Instagram</button>
+              <button id="disconnectIgBtn" class="btn danger sm hidden" onclick="disconnectInstagram()">Disconnect</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2>Best Posting Days &amp; 30-Day Growth Reference (IST)</h2>
+            <span class="pill sm blue">120 Original Videos · 240 Dual Uploads</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Day</th><th>Instagram Priority</th><th>YouTube Priority</th><th>Note</th></tr>
+              </thead>
+              <tbody id="bestDaysBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: LOGS -->
+      <section id="tab-logs" class="hidden">
+        <div class="card">
+          <div class="card-hd">
+            <h2>Pipeline &amp; Scheduler Logs</h2>
+            <button class="btn sm" onclick="refreshState(false)">Refresh Logs</button>
+          </div>
+          <div id="logsBox" class="log-box"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <dialog id="previewDialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong id="previewTitle">Preview</strong>
+      <button class="btn sm" onclick="closePreview()">Close</button>
+    </div>
+    <video id="previewPlayer" controls playsinline style="width:100%;aspect-ratio:9/16;border-radius:10px;background:#000"></video>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+  let stateCache = null;
+  let activeTab = 'videos';
+  let activeVideoFilter = 'all';
+  let selectedDetailId = null;
+  let nextSlotTargetMs = null;
+  let countdownTarget = null;
+  let uploadedPhotos = [];
+  const STAGE_ORDER = ['researching', 'scripting', 'voicing', 'rendering', 'uploading'];
+
+  const BEST_DAYS = [
+    { day: 'Monday', ig: '7:00 PM', yt: '8:00 PM', note: 'Balanced start across both feeds' },
+    { day: 'Tuesday', ig: '7:00 PM', yt: '7:00 PM', note: 'Double 7 PM evening peak' },
+    { day: 'Wednesday', ig: '9:00 PM', yt: '8:00 PM', note: 'Top Instagram engagement evening (Buffer)' },
+    { day: 'Thursday', ig: '8:00 PM', yt: '7:00 PM', note: 'Strong Instagram saves & shares' },
+    { day: 'Friday', ig: '8:00 PM', yt: '6:00 PM', note: 'Top YouTube Shorts afternoon/evening (4–7 PM)' },
+    { day: 'Saturday', ig: '9:00 PM', yt: '7:00 PM', note: 'Weekend late-evening Reels surge' },
+    { day: 'Sunday', ig: '8:00 PM', yt: '8:00 PM', note: 'Sunday binge window on both platforms' },
+  ];
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function fmtTime(iso) {
+    if (!iso) return '-';
+    try { return new Date(iso).toLocaleString(); } catch { return iso; }
+  }
+  function fmtHMS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    const p = n => String(n).padStart(2, '0');
+    return `${p(h)}:${p(m)}:${p(r)}`;
+  }
+  function fmtMMSS(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3400);
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    ['videos', 'viral', 'details', 'studio', 'schedule', 'logs'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    });
+    if (tab === 'details') refreshDetailsView();
+  }
+
+  function setVideoFilter(f) {
+    activeVideoFilter = f;
+    document.querySelectorAll('.fchip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+    renderVideosTable();
+  }
+
+  function matchesFilter(v) {
+    const q = (document.getElementById('searchVideos').value || '').trim().toLowerCase();
+    if (q) {
+      const hay = `${v.title || ''} ${v.topic || ''} ${v.style || ''} ${v.youtube_status || ''} ${v.instagram_status || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (activeVideoFilter === 'uploaded') return !!v.youtube_url || !!v.instagram_url;
+    if (activeVideoFilter === 'working') return !['uploaded', 'rendered', 'failed'].includes(v.status);
+    if (activeVideoFilter === 'failed') return v.status === 'failed';
+    return true;
+  }
+
+  function renderVideosTable() {
+    if (!stateCache) return;
+    const allVideos = stateCache.videos || [];
+    const videos = allVideos.filter(matchesFilter);
+    const tbody = document.getElementById('videosBody');
+    const emptyEl = document.getElementById('videosEmptyState');
+    const wrapEl = document.getElementById('videosTableWrap');
+
+    if (!videos.length) {
+      wrapEl.classList.add('hidden');
+      emptyEl.classList.remove('hidden');
+      tbody.innerHTML = '';
+      return;
+    }
+    wrapEl.classList.remove('hidden');
+    emptyEl.classList.add('hidden');
+
+    tbody.innerHTML = videos.map(v => {
+      const rating = (v.script && v.script.rating && v.script.rating.overall) ? `<span class="pill sm success">${v.script.rating.overall}/10</span>` : '';
+      const ytBadge = v.youtube_url
+        ? `<a class="pill sm success" href="${esc(v.youtube_url)}" target="_blank">YT Live ↗</a>`
+        : `<span class="pill sm ${v.youtube_status === 'limit_reached' ? 'warn' : 'blue'}">YT: ${esc(v.youtube_status || 'pending')}</span>`;
+      const igBadge = v.instagram_url
+        ? `<a class="pill sm purple" href="${esc(v.instagram_url)}" target="_blank">IG Reel ↗</a>`
+        : `<span class="pill sm ${v.instagram_status === 'failed' ? 'error' : 'blue'}">IG: ${esc(v.instagram_status || 'pending')}</span>`;
+      const errNote = v.error_message ? `<div class="small" style="color:var(--error);margin-top:4px">${esc(v.error_message)}</div>` : '';
+
+      return `
+        <tr>
+          <td class="mono"><strong>#${v.id}</strong></td>
+          <td>
+            <div style="font-weight:600;color:var(--ink)">${esc(v.title || v.topic)}</div>
+            <div class="small">${esc(v.topic)} · ${esc(v.trigger_source)} ${rating}</div>
+            ${errNote}
+          </td>
+          <td>
+            <div><span class="pill sm purple">${esc(v.style || 'auto')}</span></div>
+            <div class="small" style="margin-top:4px">${esc(v.voice_used || '-')} · ${v.duration_sec ? v.duration_sec.toFixed(1) + 's' : '-'}</div>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">${ytBadge} ${igBadge}</div>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm" onclick="openVideoDetails(${v.id})">Details</button>
+              ${v.media_url ? `<button class="btn sm" onclick="openPreview('${esc(v.media_url)}', '${esc(v.title || v.topic)}')">Watch</button>` : ''}
+              ${v.media_url ? `<button class="btn success sm" onclick="publishYt(${v.id})">YT</button>` : ''}
+              ${v.media_url ? `<button class="btn purple sm" onclick="postToInstagram(${v.id})">IG</button>` : ''}
+              <button class="btn danger sm" onclick="deleteVideo(${v.id})">Del</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderTopScheduleBanner(sched, settings) {
+    const dp = sched.day_priority || {};
+    document.getElementById('topDayPriority').textContent = `${dp.day || 'Today'} · IG ${dp.ig || '8 PM'} · YT ${dp.yt || '7 PM'}`;
+
+    const nj = sched.next_job;
+    if (!sched.enabled) {
+      nextSlotTargetMs = null;
+      document.getElementById('topNextBadge').textContent = 'SCHEDULER PAUSED';
+      document.getElementById('topNextTimer').textContent = 'PAUSED';
+      document.getElementById('topNextDetail').textContent = 'Turn on 4-Slot Daily Auto-Scheduler in Schedule & Accounts to run automatically.';
+    } else if (nj && nj.next_run) {
+      nextSlotTargetMs = new Date(nj.next_run).getTime();
+      document.getElementById('topNextBadge').textContent = sched.mode === 'interval'
+        ? `NEXT AUTO-VIDEO (EVERY ${sched.interval_minutes}M)`
+        : `NEXT: ${String(nj.slot_label || '').toUpperCase()} · ${(nj.pillar || '').toUpperCase()}`;
+      document.getElementById('topNextDetail').textContent =
+        `Runs at ${fmtTime(nj.next_run)} -> Direct Public upload to YouTube (@coderpavans) & Instagram (@abcd_coder)`;
+    } else {
+      nextSlotTargetMs = null;
+      document.getElementById('topNextTimer').textContent = '--:--:--';
+    }
+
+    const plan = sched.daily_plan || [];
+    const nextLbl = nj ? nj.slot_label : '';
+    document.getElementById('dailySlotStrip').innerHTML = plan.map(slot => `
+      <div class="slot-chip ${slot.label === nextLbl && sched.enabled && sched.mode === 'daily' ? 'is-next' : ''}">
+        <div class="st-top"><span>${esc(slot.label)}</span><span>${esc(slot.run_time)} IST</span></div>
+        <div class="st-pil">${esc(slot.pillar)}</div>
+        <div class="st-times">IG ${esc(slot.ig_time)} · YT ${esc(slot.yt_time)}</div>
+      </div>
+    `).join('');
+  }
+
+  function tickClocks() {
+    if (nextSlotTargetMs) {
+      const rem = Math.max(0, Math.round((nextSlotTargetMs - Date.now()) / 1000));
+      document.getElementById('topNextTimer').textContent = fmtHMS(rem);
+    }
+    if (countdownTarget) {
+      const now = Date.now();
+      const diff = Math.round((countdownTarget.readyAtMs - now) / 1000);
+      const elapsed = Math.max(0, Math.round((now - countdownTarget.startedAtMs) / 1000));
+      document.getElementById('cdDigits').textContent = diff >= 0 ? fmtMMSS(diff) : `+${fmtMMSS(Math.abs(diff))}`;
+      document.getElementById('cdReadyClock').textContent = new Date(countdownTarget.readyAtMs).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      const pct = Math.min(98, Math.max(6, countdownTarget.pct));
+      document.getElementById('activePctBadge').textContent = `${pct}%`;
+      document.getElementById('activeProgressBar').style.width = `${pct}%`;
+      document.getElementById('activeElapsedBadge').textContent = fmtMMSS(elapsed);
+      const curIdx = Math.max(0, STAGE_ORDER.indexOf(countdownTarget.stage));
+      document.querySelectorAll('#activeStageSteps .stage-pill').forEach((el, idx) => {
+        el.classList.remove('done', 'current');
+        if (idx < curIdx) el.classList.add('done');
+        else if (idx === curIdx) el.classList.add('current');
+      });
+    }
+  }
+
+  function populateSelects(data) {
+    const styles = data.styles || [];
+    const options = styles.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+    document.getElementById('cfgStyle').innerHTML = options;
+    document.getElementById('manualStyle').innerHTML = options;
+  }
+
+  function renderVoicesAndStyles() {
+    if (!stateCache) return;
+    const voices = stateCache.voices || [];
+    const activeVoice = stateCache.settings.voice || 'gem_charon';
+    document.getElementById('navVoiceCount').textContent = voices.length;
+    document.getElementById('voicesGrid').innerHTML = voices.map(v => {
+      const sel = v.id === activeVoice;
+      return `
+        <div class="item-card ${sel ? 'selected' : ''}">
+          <div>
+            <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+              <strong style="color:var(--ink)">${esc(v.label)}</strong>
+              ${sel ? '<span class="pill sm success">ACTIVE</span>' : `<span class="pill sm">${esc(v.lang)}</span>`}
+            </div>
+            <div class="small" style="margin-top:4px">${esc(v.badge || '')} · ${esc(v.tone || '')}</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn sm" onclick="playVoiceSample('${esc(v.id)}', this)">Play Test</button>
+            ${sel ? '' : `<button class="btn primary sm" onclick="switchVoice('${esc(v.id)}')">Use Voice</button>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const styles = (stateCache.styles || []).filter(s => s.id !== 'auto_mix');
+    const activeStyle = stateCache.settings.video_style || 'auto_mix';
+    document.getElementById('stylesGrid').innerHTML = styles.map(s => `
+      <div class="item-card ${activeStyle === s.id ? 'selected' : ''}">
+        <div>
+          <strong style="color:var(--ink)">${esc(s.name)}</strong>
+          <div class="small" style="margin-top:4px">${esc(s.description || '')}</div>
+        </div>
+        <button class="btn ${activeStyle === s.id ? 'success' : 'sm'}" onclick="switchStyle('${esc(s.id)}')">
+          ${activeStyle === s.id ? 'Selected' : 'Select Style'}
+        </button>
+      </div>
+    `).join('');
+  }
+
+  function renderViralRadar() {
+    if (!stateCache) return;
+    const viral = stateCache.viral || { topics: [], signals: [], updated_at: '' };
+    const topics = viral.topics || [];
+    const signals = viral.signals || [];
+    document.getElementById('navCountViral').textContent = topics.length;
+    document.getElementById('viralUpdatedPill').textContent = viral.updated_at ? fmtTime(viral.updated_at) : 'Ready';
+
+    const sigWrap = document.getElementById('viralSignalsWrap');
+    const sigList = document.getElementById('viralSignalsList');
+    if (signals.length) {
+      sigWrap.classList.remove('hidden');
+      sigList.innerHTML = signals.slice(0, 10).map(s =>
+        `<span class="pill sm blue">${esc(s.source)}: ${esc((s.title || '').slice(0, 38))}</span>`
+      ).join('');
+    } else {
+      sigWrap.classList.add('hidden');
+    }
+
+    const emptyEl = document.getElementById('viralEmptyState');
+    const gridEl = document.getElementById('viralTopicsGrid');
+    if (!topics.length) {
+      emptyEl.classList.remove('hidden');
+      gridEl.innerHTML = '';
+      return;
+    }
+    emptyEl.classList.add('hidden');
+    gridEl.innerHTML = topics.map((t, idx) => `
+      <div class="item-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px">
+            <span class="pill sm purple">Score ${esc(t.viral_score || 92)}/100</span>
+            <span class="pill sm success">${esc(t.est_potential || '500K+')}</span>
+          </div>
+          <div style="font-weight:700;color:var(--ink);margin-bottom:6px">${esc(t.topic)}</div>
+          ${t.hook ? `<div class="small" style="color:#C4B5FD;margin-bottom:6px">Hook: "${esc(t.hook)}"</div>` : ''}
+          <div class="small">${esc(t.why_viral || '')}</div>
+        </div>
+        <button class="btn primary sm" onclick="generateViralShort(${idx})">1-Click Create &amp; Publish Public</button>
+      </div>
+    `).join('');
+  }
+
+  async function refreshState(populateForms = false) {
+    const res = await fetch('/api/state');
+    const data = await res.json();
+    const firstLoad = !stateCache;
+    stateCache = data;
+    if (firstLoad || populateForms) populateSelects(data);
+
+    const s = data.settings;
+    const sched = data.scheduler || {};
+    renderTopScheduleBanner(sched, s);
+
+    const schedPill = document.getElementById('schedPill');
+    const navSched = document.getElementById('navCountSched');
+    if (sched.enabled) {
+      schedPill.className = 'pill purple';
+      schedPill.innerHTML = sched.mode === 'interval'
+        ? `<span class="dot"></span><span>Auto Every ${sched.interval_minutes}m</span>`
+        : `<span class="dot"></span><span>4x Daily IST ON</span>`;
+      navSched.textContent = sched.mode === 'interval' ? `${sched.interval_minutes}m` : `${s.videos_per_day}/d`;
+    } else {
+      schedPill.className = 'pill';
+      schedPill.innerHTML = `<span class="dot muted"></span><span>Scheduler Paused</span>`;
+      navSched.textContent = 'OFF';
+    }
+
+    const yt = data.youtube || {};
+    const ytPill = document.getElementById('ytPill');
+    const ytDetail = document.getElementById('ytStatusDetail');
+    const ytDisc = document.getElementById('disconnectYtBtn');
+    if (yt.connected && yt.channel) {
+      ytPill.className = 'pill success';
+      ytPill.innerHTML = `<span class="dot"></span><span>YT: ${esc(yt.channel.title)}</span>`;
+      ytDetail.textContent = `Connected: ${yt.channel.title} (${yt.channel.custom_url || yt.channel.id})`;
+      document.getElementById('sidebarChannel').textContent = `YouTube: ${yt.channel.title}`;
+      ytDisc.classList.remove('hidden');
+    } else {
+      ytPill.className = 'pill error';
+      ytPill.innerHTML = `<span class="dot err"></span><span>YT: Setup Needed</span>`;
+      ytDetail.textContent = 'Paste client_secrets.json & connect YouTube below.';
+      document.getElementById('sidebarChannel').textContent = 'YouTube: Not Connected';
+      ytDisc.classList.add('hidden');
+    }
+
+    const ig = data.instagram || {};
+    const igPill = document.getElementById('igPill');
+    const igDetail = document.getElementById('igStatusDetail');
+    const igDisc = document.getElementById('disconnectIgBtn');
+    if (ig.connected && ig.account) {
+      const q = ig.quota ? ` (${ig.quota.usage}/${ig.quota.total})` : '';
+      igPill.className = 'pill purple';
+      igPill.innerHTML = `<span class="dot"></span><span>IG: @${esc(ig.account.username)}${q}</span>`;
+      igDetail.textContent = `Connected: @${ig.account.username}` + (ig.quota ? ` · 24h Quota: ${ig.quota.usage}/${ig.quota.total} Reels` : '');
+      document.getElementById('sidebarIg').textContent = `Instagram: @${ig.account.username}`;
+      if (ig.quota) document.getElementById('igQuotaBadge').textContent = `24h Quota: ${ig.quota.usage}/${ig.quota.total}`;
+      igDisc.classList.remove('hidden');
+    } else {
+      igPill.className = 'pill error';
+      igPill.innerHTML = `<span class="dot err"></span><span>IG: Not Connected</span>`;
+      igDetail.textContent = 'Paste Meta Access Token to enable Instagram Reels auto-upload.';
+      document.getElementById('sidebarIg').textContent = 'Instagram: Not Connected';
+      igDisc.classList.add('hidden');
+    }
+
+    document.getElementById('sidebarCta').textContent = s.cta_handle || 'Coder Pavan';
+    document.getElementById('sidebarIgCta').textContent = s.ig_cta_handle || '@abcd_coder';
+    document.getElementById('sidebarVoice').textContent = s.voice || 'gem_charon';
+    document.getElementById('sidebarStyle').textContent = s.video_style === 'auto_mix' ? 'Auto-Rotate (6)' : s.video_style;
+
+    const allVideos = data.videos || [];
+    document.getElementById('stTotal').textContent = data.stats.total || 0;
+    document.getElementById('stUploadedYT').textContent = data.stats.uploaded_youtube || 0;
+    document.getElementById('stUploadedIG').textContent = data.stats.uploaded_instagram || 0;
+    document.getElementById('navCountVideos').textContent = data.stats.total || 0;
+    document.getElementById('navCountLogs').textContent = (data.logs || []).length;
+    document.getElementById('fcAll').textContent = allVideos.length;
+    document.getElementById('fcUploaded').textContent = allVideos.filter(v => !!v.youtube_url || !!v.instagram_url).length;
+    document.getElementById('fcWorking').textContent = allVideos.filter(v => !['uploaded', 'rendered', 'failed'].includes(v.status)).length;
+    document.getElementById('fcFailed').textContent = allVideos.filter(v => v.status === 'failed').length;
+
+    const banner = document.getElementById('activeBanner');
+    const runBtn = document.getElementById('runNowBtn');
+    const queuedCount = data.stats.queued || 0;
+    if (data.stats.active_job || sched.busy || queuedCount > 0) {
+      const job = data.stats.active_job || {};
+      const prog = data.stats.active_progress || null;
+      banner.classList.add('show');
+      document.getElementById('activeTitle').textContent = job.title || job.topic || 'Generating Video...';
+      document.getElementById('activeStage').textContent = `Stage: ${job.status || 'working'} (${job.trigger_source || 'manual'})`;
+      const now = Date.now();
+      countdownTarget = prog ? {
+        readyAtMs: prog.ready_at_iso ? new Date(prog.ready_at_iso).getTime() : (now + 90000),
+        startedAtMs: now - ((prog.elapsed_sec || 0) * 1000),
+        pct: prog.progress_pct || 12,
+        stage: prog.stage || job.status || 'researching',
+      } : { readyAtMs: now + 90000, startedAtMs: now, pct: 15, stage: job.status || 'researching' };
+      tickClocks();
+      runBtn.disabled = true;
+      document.getElementById('cancelBatchBtn').classList.toggle('hidden', queuedCount === 0);
+    } else {
+      countdownTarget = null;
+      banner.classList.remove('show');
+      runBtn.disabled = false;
+    }
+
+    const jobs = sched.jobs || [];
+    document.getElementById('nextRunsList').textContent = jobs.length
+      ? 'Upcoming: ' + jobs.slice(0, 4).map(j => `${j.slot_label || ''} ${fmtTime(j.next_run)}`).join(' · ')
+      : '';
+
+    document.getElementById('bestDaysBody').innerHTML = BEST_DAYS.map(d =>
+      `<tr><td><strong>${d.day}</strong></td><td>${d.ig}</td><td>${d.yt}</td><td class="small">${d.note}</td></tr>`
+    ).join('');
+
+    if (populateForms) {
+      document.getElementById('cfgNiche').value = s.niche || '';
+      document.getElementById('cfgHandle').value = s.cta_handle || 'Coder Pavan';
+      document.getElementById('cfgIgHandle').value = s.ig_cta_handle || '@abcd_coder';
+      document.getElementById('cfgLanguage').value = s.language || 'hinglish';
+      document.getElementById('cfgDuration').value = String(s.target_duration || 32);
+      document.getElementById('cfgStyle').value = s.video_style || 'auto_mix';
+      document.getElementById('manualStyle').value = s.video_style || 'auto_mix';
+      document.getElementById('cfgSubtitles').checked = s.show_subtitles !== 0;
+      document.getElementById('cfgFallback').checked = s.voice_fallback !== 0;
+      document.getElementById('cfgQueue').value = s.custom_topics_queue || '';
+
+      document.getElementById('cfgSchedEnabled').checked = !!s.scheduler_enabled;
+      document.getElementById('cfgSchedMode').value = s.scheduler_mode || 'daily';
+      document.getElementById('cfgTimes').value = s.schedule_times || '08:00,12:30,18:00,20:30';
+      document.getElementById('cfgIntervalMin').value = s.interval_minutes || 60;
+      document.getElementById('cfgAutoYT').checked = s.auto_upload_youtube !== 0;
+      document.getElementById('cfgAutoIG').checked = s.auto_upload_instagram !== 0;
+      document.getElementById('cfgIgShareFeed').checked = s.instagram_share_to_feed !== 0;
+    }
+
+    renderVideosTable();
+    renderViralRadar();
+    renderVoicesAndStyles();
+    if (activeTab === 'details') refreshDetailsView();
+
+    document.getElementById('logsBox').innerHTML = (data.logs || []).map(l => {
+      const col = l.level === 'ERROR' ? 'var(--error)' : (l.level === 'WARN' ? 'var(--warning)' : 'var(--success)');
+      return `<div class="log-line"><span class="small">[${esc(fmtTime(l.created_at))}]</span> <strong style="color:${col}">${esc(l.level)}</strong> ${l.video_id ? `(#${l.video_id})` : ''} ${esc(l.message)}</div>`;
+    }).join('') || '<div class="small">No logs yet.</div>';
+  }
+
+  async function openVideoDetails(id) {
+    selectedDetailId = id;
+    document.getElementById('navDetailsBadge').textContent = `#${id}`;
+    switchTab('details');
+    await refreshDetailsView();
+  }
+
+  async function refreshDetailsView() {
+    if (!selectedDetailId) {
+      document.getElementById('detailsEmptyState').classList.remove('hidden');
+      document.getElementById('detailsMain').classList.add('hidden');
+      return;
+    }
+    const res = await fetch(`/api/videos/${selectedDetailId}`);
+    if (!res.ok) {
+      selectedDetailId = null;
+      document.getElementById('detailsEmptyState').classList.remove('hidden');
+      document.getElementById('detailsMain').classList.add('hidden');
+      return;
+    }
+    const data = await res.json();
+    const v = data.video;
+    document.getElementById('detailsEmptyState').classList.add('hidden');
+    document.getElementById('detailsMain').classList.remove('hidden');
+
+    const player = document.getElementById('detPlayer');
+    const noMedia = document.getElementById('detNoMedia');
+    if (v.media_url) {
+      if (player.getAttribute('data-src') !== v.media_url) {
+        player.src = v.media_url;
+        player.setAttribute('data-src', v.media_url);
+      }
+      player.classList.remove('hidden');
+      noMedia.classList.add('hidden');
+    } else {
+      player.classList.add('hidden');
+      noMedia.classList.remove('hidden');
+    }
+
+    document.getElementById('detIdBadge').textContent = `Video #${v.id}`;
+    document.getElementById('detTitle').textContent = v.title || v.topic || '-';
+    document.getElementById('detTopic').textContent = v.topic || '-';
+    document.getElementById('detStyle').textContent = v.style || '-';
+    document.getElementById('detVoice').textContent = v.voice_used || '-';
+    document.getElementById('detDuration').textContent = v.duration_sec ? `${v.duration_sec.toFixed(1)}s` : '-';
+
+    const ytLink = document.getElementById('detYtLinkBtn');
+    ytLink.classList.toggle('hidden', !v.youtube_url);
+    if (v.youtube_url) ytLink.href = v.youtube_url;
+    const igLink = document.getElementById('detIgLinkBtn');
+    igLink.classList.toggle('hidden', !v.instagram_url);
+    if (v.instagram_url) igLink.href = v.instagram_url;
+    document.getElementById('detUploadBtn').disabled = !v.media_url;
+    document.getElementById('detIgBtn').disabled = !v.media_url;
+
+    const errBox = document.getElementById('detErrorBox');
+    errBox.classList.toggle('hidden', !v.error_message);
+    errBox.textContent = v.error_message || '';
+
+    const sc = v.script || {};
+    const rt = sc.rating || {};
+    document.getElementById('rtOverall').textContent = rt.overall ? `${rt.overall}/10` : '-';
+    document.getElementById('rtHook').textContent = rt.hook ? `${rt.hook}/10` : '-';
+    document.getElementById('rtClarity').textContent = rt.clarity ? `${rt.clarity}/10` : '-';
+    document.getElementById('rtRetention').textContent = rt.retention ? `${rt.retention}/10` : '-';
+    document.getElementById('rtViewScore').textContent = sc.view_score ? `${sc.view_score}/100` : '-';
+    document.getElementById('detRatingNote').textContent = [rt.summary, sc.why_views].filter(Boolean).join(' · ');
+
+    document.getElementById('detDescription').textContent = v.description || '-';
+    document.getElementById('detTags').innerHTML = (v.tags || []).map(t => `<span class="pill sm blue">#${esc(t)}</span>`).join('');
+
+    const lines = sc.lines || [];
+    const sb = v.storyboard || [];
+    document.getElementById('detCutsCount').textContent = `${lines.length} Cuts`;
+    document.getElementById('detCutsList').innerHTML = lines.map((ln, idx) => `
+      <div class="cut-row">
+        <div class="small mono" style="color:#C4B5FD">Cut #${idx + 1} · ${esc((sb[idx] || {}).scene_type || '')} · ${esc(ln.caps || '')}</div>
+        <div style="font-weight:600;margin-top:3px">${esc(ln.text || '')}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('detLogsBox').innerHTML = (data.logs || []).map(l =>
+      `<div class="log-line"><span class="small">[${esc(fmtTime(l.created_at))}]</span> ${esc(l.message)}</div>`
+    ).join('') || '<div class="small">No logs.</div>';
+  }
+
+  function renderUploadedPhotoPreviews() {
+    const row = document.getElementById('uploadedPhotoPreviewRow');
+    if (!uploadedPhotos.length) {
+      row.classList.add('hidden');
+      row.innerHTML = '';
+      return;
+    }
+    row.classList.remove('hidden');
+    row.innerHTML = uploadedPhotos.map((p, idx) => `
+      <div style="display:flex;align-items:center;gap:8px;background:#09090B;border:1px solid var(--border);border-radius:10px;padding:6px 10px">
+        <img src="${esc(p.url)}" style="width:38px;height:38px;object-fit:cover;border-radius:6px" />
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--ink)">Photo #${idx + 1}</div>
+          <div class="small">${esc(p.width)}×${esc(p.height)} (${esc(p.aspect)})</div>
+        </div>
+        <button class="btn danger sm" type="button" onclick="removeUploadedPhoto(${idx})">×</button>
+      </div>
+    `).join('') + `<button class="btn sm" type="button" onclick="clearUploadedPhotos()">Clear All</button>`;
+  }
+
+  async function handlePhotoUpload(fileList) {
+    if (!fileList || !fileList.length) return;
+    const fd = new FormData();
+    Array.from(fileList).slice(0, 4).forEach(f => fd.append('files', f));
+    showToast('Uploading & preparing images (Mode A)...');
+    const res = await fetch('/api/uploads', { method: 'POST', body: fd });
+    const data = await res.json();
+    document.getElementById('photoFilesInput').value = '';
+    if (!res.ok) return showToast(data.detail || 'Image upload failed');
+    uploadedPhotos = [...uploadedPhotos, ...(data.items || [])].slice(0, 4);
+    renderUploadedPhotoPreviews();
+    showToast(`Ready: ${uploadedPhotos.length} image(s) attached for Mode A Reel!`);
+  }
+
+  function removeUploadedPhoto(idx) {
+    uploadedPhotos.splice(idx, 1);
+    renderUploadedPhotoPreviews();
+  }
+  function clearUploadedPhotos() {
+    uploadedPhotos = [];
+    renderUploadedPhotoPreviews();
+  }
+
+  async function triggerNow() {
+    const topic = document.getElementById('manualTopic').value.trim();
+    const style = document.getElementById('manualStyle').value;
+    const image_ids = uploadedPhotos.map(p => p.id);
+    const res = await fetch('/api/run', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ topic, style, image_ids }),
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.detail || 'Could not start');
+    document.getElementById('manualTopic').value = '';
+    clearUploadedPhotos();
+    showToast(image_ids.length
+      ? `Mode A Photo Reel started (${image_ids.length} image(s)) -> Auto-Publish YT & IG!`
+      : 'AI Pipeline started -> will publish Direct Public to YT & IG!');
+    refreshState(false);
+  }
+
+  async function publishYt(id) {
+    showToast(`Publishing #${id} Public on YouTube...`);
+    const res = await fetch(`/api/videos/${id}/upload`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ publish_mode: 'immediate', privacy_status: 'public' }) });
+    const data = await res.json();
+    if (!res.ok) showToast(data.detail || 'YouTube upload failed');
+    else showToast('YouTube Short is Public Live!');
+    refreshState(false);
+  }
+  function uploadYtFromDetails() { if (selectedDetailId) publishYt(selectedDetailId); }
+
+  async function postToInstagram(id) {
+    showToast(`Uploading #${id} to Instagram Reels...`);
+    const res = await fetch(`/api/videos/${id}/instagram`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) showToast(data.detail || 'Instagram upload failed');
+    else showToast(`Reel live on @${data.username || 'Instagram'}!`);
+    refreshState(false);
+  }
+  function postFromDetailsToIg() { if (selectedDetailId) postToInstagram(selectedDetailId); }
+
+  async function uploadAllPending() {
+    showToast('Publishing pending videos to YouTube...');
+    const res = await fetch('/api/videos/upload-pending', { method: 'POST' });
+    const d = await res.json();
+    showToast(d.uploaded ? `Published ${d.uploaded} to YouTube!` : (d.error || 'No pending YT videos'));
+    refreshState(false);
+  }
+  async function uploadAllPendingInstagram() {
+    showToast('Publishing pending Reels to Instagram...');
+    const res = await fetch('/api/videos/upload-pending-instagram', { method: 'POST' });
+    const d = await res.json();
+    showToast(d.uploaded ? `Published ${d.uploaded} Reels to Instagram!` : (d.error || 'No pending IG Reels'));
+    refreshState(false);
+  }
+  async function deleteVideo(id) {
+    await fetch(`/api/videos/${id}`, { method: 'DELETE' });
+    if (selectedDetailId === id) selectedDetailId = null;
+    showToast(`Deleted #${id}`);
+    refreshState(false);
+  }
+  async function recreateFromDetails() {
+    if (!selectedDetailId || !stateCache) return;
+    const v = (stateCache.videos || []).find(x => x.id === selectedDetailId);
+    if (!v) return;
+    const res = await fetch('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ topic: v.topic, style: 'auto_mix' }) });
+    if (res.ok) { switchTab('videos'); showToast('Re-generating fresh version!'); refreshState(false); }
+  }
+  async function resetHistoryFresh() {
+    await fetch('/api/videos/reset-fresh', { method: 'POST' });
+    selectedDetailId = null;
+    showToast('Cleared old videos & logs — accounts stay connected!');
+    refreshState(false);
+  }
+  async function cancelBatch() {
+    await fetch('/api/batch/cancel', { method: 'POST' });
+    refreshState(false);
+  }
+
+  async function discoverViralTopics() {
+    const btn = document.getElementById('scanViralBtn');
+    const query_hint = document.getElementById('viralHintInput').value.trim();
+    const count = Number(document.getElementById('viralCountSelect').value || 8);
+    btn.disabled = true; btn.textContent = 'Scanning World Signals...';
+    try {
+      const res = await fetch('/api/viral/discover', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ query_hint, count }) });
+      const data = await res.json();
+      if (res.ok) { stateCache.viral = data; renderViralRadar(); showToast(`Found ${(data.topics || []).length} viral topics!`); }
+    } finally { btn.disabled = false; btn.textContent = 'Scan World Viral Topics'; }
+  }
+  async function generateViralShort(idx) {
+    const t = ((stateCache && stateCache.viral && stateCache.viral.topics) || [])[idx];
+    if (!t) return;
+    const res = await fetch('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ topic: t.topic, style: 'auto_mix' }) });
+    if (res.ok) { switchTab('videos'); showToast(`Creating & Publishing: "${t.topic}"`); refreshState(false); }
+  }
+
+  async function playVoiceSample(voiceId, btn) {
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch('/api/voices/preview', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ voice_id: voiceId }) });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.detail || 'Preview error');
+      const p = document.getElementById('voicePreviewPlayer');
+      p.src = data.audio_url;
+      p.classList.remove('hidden');
+      p.play().catch(() => {});
+    } finally { if (btn) btn.disabled = false; }
+  }
+  async function switchVoice(voiceId) {
+    await fetch('/api/settings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ voice: voiceId }) });
+    showToast(`Switched voice to ${voiceId}`);
+    refreshState(true);
+  }
+  async function switchStyle(styleId) {
+    await fetch('/api/settings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ video_style: styleId }) });
+    showToast(`Switched style to ${styleId}`);
+    refreshState(true);
+  }
+
+  async function saveStudioSettings() {
+    const payload = {
+      niche: document.getElementById('cfgNiche').value.trim(),
+      cta_handle: document.getElementById('cfgHandle').value.trim() || 'Coder Pavan',
+      ig_cta_handle: document.getElementById('cfgIgHandle').value.trim() || '@abcd_coder',
+      language: document.getElementById('cfgLanguage').value,
+      target_duration: Number(document.getElementById('cfgDuration').value || 32),
+      video_style: document.getElementById('cfgStyle').value,
+      show_subtitles: document.getElementById('cfgSubtitles').checked ? 1 : 0,
+      voice_fallback: document.getElementById('cfgFallback').checked ? 1 : 0,
+      custom_topics_queue: document.getElementById('cfgQueue').value,
+    };
+    await fetch('/api/settings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    showToast('Studio config saved!');
+    refreshState(false);
+  }
+
+  async function saveScheduleSettings() {
+    const payload = {
+      scheduler_enabled: document.getElementById('cfgSchedEnabled').checked ? 1 : 0,
+      scheduler_mode: document.getElementById('cfgSchedMode').value,
+      videos_per_day: 4,
+      schedule_times: document.getElementById('cfgTimes').value.trim() || '08:00,12:30,18:00,20:30',
+      interval_minutes: Number(document.getElementById('cfgIntervalMin').value || 60),
+      youtube_publish_mode: 'immediate',
+      youtube_privacy: 'public',
+      auto_upload_youtube: document.getElementById('cfgAutoYT').checked ? 1 : 0,
+      auto_upload_instagram: document.getElementById('cfgAutoIG').checked ? 1 : 0,
+      instagram_share_to_feed: document.getElementById('cfgIgShareFeed').checked ? 1 : 0,
+    };
+    await fetch('/api/settings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    showToast('4-Slot Schedule & Direct Public Auto-Upload saved!');
+    refreshState(false);
+  }
+
+  async function applyFourSlotPreset() {
+    document.getElementById('cfgSchedEnabled').checked = true;
+    document.getElementById('cfgSchedMode').value = 'daily';
+    document.getElementById('cfgTimes').value = '08:00,12:30,18:00,20:30';
+    document.getElementById('cfgAutoYT').checked = true;
+    document.getElementById('cfgAutoIG').checked = true;
+    document.getElementById('cfgIgShareFeed').checked = true;
+    await saveScheduleSettings();
+  }
+  async function applyHourlyDualPreset() {
+    document.getElementById('cfgSchedEnabled').checked = true;
+    document.getElementById('cfgSchedMode').value = 'interval';
+    document.getElementById('cfgIntervalMin').value = '60';
+    document.getElementById('cfgAutoYT').checked = true;
+    document.getElementById('cfgAutoIG').checked = true;
+    await saveScheduleSettings();
+  }
+
+  async function saveSecrets() {
+    const raw_json = document.getElementById('secretsInput').value.trim();
+    if (!raw_json) return showToast('Paste client_secrets.json first');
+    const res = await fetch('/api/youtube/secrets', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ raw_json }) });
+    if (!res.ok) return showToast('Invalid JSON');
+    document.getElementById('secretsInput').value = '';
+    showToast('Saved JSON!');
+    refreshState(false);
+  }
+  async function connectYouTube() {
+    const res = await fetch('/api/youtube/auth/start');
+    const d = await res.json();
+    if (res.ok && d.auth_url) window.location.href = d.auth_url;
+  }
+  async function disconnectYouTube() {
+    await fetch('/api/youtube/disconnect', { method: 'POST' });
+    refreshState(false);
+  }
+  async function connectInstagram() {
+    const access_token = document.getElementById('igTokenInput').value.trim();
+    const ig_user_id = document.getElementById('igUserIdInput').value.trim();
+    if (!access_token) return showToast('Paste Meta token first');
+    const res = await fetch('/api/instagram/connect', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ access_token, ig_user_id }) });
+    const d = await res.json();
+    if (!res.ok) return showToast(d.detail || 'Verify failed');
+    document.getElementById('igTokenInput').value = '';
+    showToast('Instagram Connected!');
+    refreshState(false);
+  }
+  async function disconnectInstagram() {
+    await fetch('/api/instagram/disconnect', { method: 'POST' });
+    refreshState(false);
+  }
+
+  function openPreview(url, title) {
+    document.getElementById('previewTitle').textContent = title;
+    const p = document.getElementById('previewPlayer');
+    p.src = url;
+    document.getElementById('previewDialog').showModal();
+    p.play().catch(() => {});
+  }
+  function closePreview() {
+    const p = document.getElementById('previewPlayer');
+    p.pause(); p.src = '';
+    document.getElementById('previewDialog').close();
+  }
+
+  refreshState(true);
+  setInterval(() => refreshState(false), 3500);
+  setInterval(tickClocks, 1000);
+</script>
+</body>
+</html>

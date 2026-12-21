@@ -1,0 +1,13 @@
+google-genai
+edge-tts
+openai-whisper
+python-dotenv
+requests
+fastapi
+uvicorn[standard]
+apscheduler
+google-api-python-client
+google-auth-oauthlib
+google-auth-httplib2
+pillow
+python-multipart
