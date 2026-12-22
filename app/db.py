@@ -327,6 +327,7 @@ def record_covered_topic(
     slot: str = "",
     youtube_url: str = "",
     instagram_url: str = "",
+    cp_format: str = "",
 ) -> None:
     """Append a completed topic entry to data/covered_topics.json for stateless cloud runs."""
     clean_topic = str(topic or "").strip()
@@ -339,6 +340,7 @@ def record_covered_topic(
         "topic": clean_topic,
         "title": str(title or "").strip(),
         "style": str(style or "").strip(),
+        "cp_format": str(cp_format or "").strip(),
         "slot": str(slot or "").strip(),
         "youtube_url": str(youtube_url or "").strip(),
         "instagram_url": str(instagram_url or "").strip(),
@@ -346,6 +348,19 @@ def record_covered_topic(
     })
     # Keep recent 300 entries so repo file stays tiny
     path.write_text(json.dumps(items[-300:], indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def list_recent_formats(limit: int = 3) -> list[str]:
+    """Return recent cp_format names stored in covered_topics.json (for cloud format rotation)."""
+    out: list[str] = []
+    for item in reversed(load_covered_topics()):
+        if isinstance(item, dict):
+            fmt = str(item.get("cp_format") or "").strip().lower()
+            if fmt and fmt != "legacy":
+                out.append(fmt)
+        if len(out) >= limit:
+            break
+    return out
 
 
 def list_recent_topics(limit: int = 60) -> list[str]:

@@ -15,7 +15,7 @@ from typing import Any, Callable
 
 import numpy as np
 
-from app import db, gemini_tts, media_prep, style_themes, video_engine
+from app import shorts_director, db, gemini_tts, media_prep, style_themes, video_engine
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = BASE_DIR / "output"
@@ -296,7 +296,7 @@ def _synthesize_voice(
                 lines=lines,
                 voice_id=voice_used,
                 language=language,
-                speed=1.03,
+                speed=1.00,
             )
             used_gemini = True
         else:
@@ -329,14 +329,14 @@ def _synthesize_voice(
                     lines=lines,
                     voice_id=voice_used,
                     language=language,
-                    speed=1.03,
+                    speed=1.00,
                 )
                 used_gemini = True
             except Exception as gem_exc:
                 exc = gem_exc
 
         if not used_gemini:
-            fallback_edge = "en-IN-PrabhatNeural" if language.lower().strip() == "english" else "en-US-AndrewMultilingualNeural"
+            fallback_edge = "en-IN-PrabhatNeural" if language.lower().strip() == "english" else os.getenv("CP_HINDI_VOICE","hi-IN-MadhurNeural")
             if on_stage:
                 on_stage("voicing", f"Switching to Edge-TTS creator voice ({fallback_edge})...")
             voice_used = fallback_edge
@@ -359,6 +359,8 @@ def _synthesize_voice(
                     speed=1.05,
                 )
 
+    script_data["voice"]=voice_used
+    script_path.write_text(json.dumps(script_data,indent=2,ensure_ascii=False),encoding="utf-8")
     src_wav = proj_dir / "data" / "narration.wav"
     dst_wav = proj_dir / "assets" / "narration.wav"
     dst_wav.parent.mkdir(parents=True, exist_ok=True)
@@ -748,7 +750,11 @@ def _select_scene_sfx(
         dur = cut_windows[i][1] - cut_windows[i][0]
         chosen = ""
 
-        if i == 0:
+        if sc.get("cp_layout") in ("phone","stamp"):
+            phone=sc["cp_layout"]=="phone"
+            chosen=_pick(["sfx_delete_click.wav","click-soft.mp3"] if phone else ["sfx_sub_hit.wav","impact-bass-1.mp3"])
+            if chosen:events.append((round(t_start+dur*(.52 if phone else .54),3),avail_sfx[chosen],.32))
+        elif i == 0:
             # Softer controlled opening sub impact + crisp riser lead
             chosen = _pick(["sfx_sub_hit.wav", "impact-bass-1.mp3"])
             if chosen:
@@ -827,7 +833,7 @@ def _build_audio_mix_wav(
 
     if sfx_events:
         sfx_labels = []
-        for idx, (t_sec, sfx_path, vol) in enumerate(sfx_events[:12], start=2):
+        for idx, (t_sec, sfx_path, vol) in enumerate(sfx_events, start=2):
             inputs.extend(["-i", str(sfx_path)])
             delay_ms = max(0, int(round(t_sec * 1000)))
             lbl = f"[s_{idx}]"
@@ -846,6 +852,7 @@ def _build_audio_mix_wav(
             "[vo_main][bgm_duck][sfx_duck]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.90:attack=5:release=50[out]"
         )
     else:
+        fc_parts.append("[vo_sc_sfx]anullsink")
         fc_parts.append(
             "[vo_main][bgm_duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.90:attack=5:release=50[out]"
         )
@@ -1413,6 +1420,8 @@ def _write_scene_html(
     is_last: bool = False,
     photo_assets: dict[str, dict[str, Any]] | None = None,
 ) -> None:
+    if sc.get("cp_layout"):
+        return shorts_director.render(dest,idx,sc,spoken_line,dur,theme,font_css,t_start,phrases,show_subtitles,photo_assets)
     markup, anim_js = _build_scene_body_and_anim(
         idx, sc, spoken_line, dur, theme,
         jaw_keys=jaw_keys, t_start=t_start, total_dur=total_dur,
@@ -2280,12 +2289,9 @@ def render_hyperframes_video(
     # 3. Package local fonts, 5-stage emotional Stereo BGM & full varied SFX library
     font_css = _copy_project_fonts(proj_dir)
     storyboard = script_payload["storyboard"]
-    n_cuts = min(len(line_timings), len(storyboard))
-    cut_windows: list[tuple[float, float, bool]] = []
-    for idx in range(n_cuts):
-        ts = 0.0 if idx == 0 else max(0.0, float(line_timings[idx]["start"]) - 0.05)
-        te = total_dur if idx == n_cuts - 1 else max(ts + 0.5, float(line_timings[idx + 1]["start"]) - 0.05)
-        cut_windows.append((ts, te, bool(storyboard[idx].get("danger", False))))
+    cut_windows=shorts_director.windows(storyboard,line_timings,total_dur,proj_dir / "assets" / "narration.wav")
+    n_cuts=len(cut_windows)
+    (proj_dir / "direction.json").write_text(json.dumps(storyboard,ensure_ascii=False,indent=2),encoding="utf8")
 
     bgm_asset = proj_dir / "assets" / "bgm.wav"
     _generate_emotional_bgm_wav(bgm_asset, total_dur, cut_windows)
@@ -2384,23 +2390,25 @@ def render_hyperframes_video(
             "action": str(sc.get("scene_type") or "terminal_live"),
             "sound": sfx_labels[idx],
         })
-        srt_blocks.append(
-            f"{idx + 1}\n{_format_srt_ts(float(line_timings[idx]['start']))} --> {_format_srt_ts(float(line_timings[idx]['end']))}\n{line_timings[idx].get('text') or ''}\n"
-        )
+        cue_list[-1]["layout"]=sc.get("cp_layout","legacy")
+        for a,b,phrase in shorts_director.chunks(line_timings[idx],t_start,t_end):
+            srt_blocks.append(f"{len(srt_blocks)+1}\n{_format_srt_ts(a)} --> {_format_srt_ts(b)}\n{phrase}\n")
 
     # Save cue_list.json & captions/captions.srt + mix -14 LUFS 48kHz Stereo audio/mix.wav
     (proj_dir / "cue_list.json").write_text(json.dumps(cue_list, indent=2, ensure_ascii=False), encoding="utf-8")
     (proj_dir / "captions").mkdir(parents=True, exist_ok=True)
     (proj_dir / "captions" / "captions.srt").write_text("\n".join(srt_blocks), encoding="utf-8")
     _build_audio_mix_wav(proj_dir, total_dur, sfx_events, env)
-    _write_hud_html(proj_dir / "compositions" / "hud.html", total_dur, theme, font_css=font_css)
-    captions_host = (
-        f'      <div id="hud" class="clip" data-composition-id="hud" '
-        f'data-composition-src="compositions/hud.html" data-start="0" '
-        f'data-duration="{total_dur:.3f}" data-track-index="6" data-track-kind="graphics" '
-        f'data-width="1080" data-height="1920"></div>'
-    )
-
+    if storyboard[0].get("cp_layout"):
+        captions_host = ""
+    else:
+        _write_hud_html(proj_dir / "compositions" / "hud.html", total_dur, theme, font_css=font_css)
+        captions_host = (
+            f'      <div id="hud" class="clip" data-composition-id="hud" '
+            f'data-composition-src="compositions/hud.html" data-start="0" '
+            f'data-duration="{total_dur:.3f}" data-track-index="6" data-track-kind="graphics" '
+            f'data-width="1080" data-height="1920"></div>'
+        )
     # 5. Assemble root index.html following exact HyperFrames + hyperframes-hindi-reels contract
     index_html = f"""<!doctype html>
 <html lang="hi" data-resolution="portrait">
@@ -2445,10 +2453,10 @@ def render_hyperframes_video(
     chk_raw = _run_hf_cli(["check", "--json", str(proj_dir)], cwd=proj_dir, env=env, label="check")
     try:
         chk_json = json.loads(chk_raw)
-        if not chk_json.get("ok", True) and chk_json.get("errors"):
-            raise RuntimeError(f"HyperFrames check errors: {chk_json['errors'][:3]}")
-    except json.JSONDecodeError:
-        pass
+        if chk_json.get("ok") is not True or chk_json.get("browserSkipped") or chk_json.get("errors"):
+            raise RuntimeError(f"HyperFrames check failed or skipped browser: {str(chk_json)[:800]}")
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("Invalid HyperFrames check output") from exc
 
     # 7. Render final MP4 using HyperFrames CLI (--low-memory-mode for 7.7 GB host RAM safety)
     local_render = proj_dir / "renders" / f"hf_{video_id}_{slug}.mp4"
@@ -2474,6 +2482,8 @@ def render_hyperframes_video(
         raise RuntimeError(f"HyperFrames render produced missing/empty MP4 at {local_render}")
 
     final_output = OUTPUT_DIR / f"hf_{video_id}_{slug}.mp4"
+    qa=shorts_director.check_export(local_render,total_dur,env)
+    (proj_dir / "export-check.json").write_text(json.dumps(qa,indent=2),encoding="utf8")
     shutil.copyfile(local_render, final_output)
 
     # 8. Fast platform-native Instagram Reel CTA outro swap (~12s) -> Follow @abcd_coder!
@@ -2545,7 +2555,7 @@ def render_hyperframes_video(
             })
             _write_scene_html(
                 dest=ig_proj / "compositions" / "scene_00.html",
-                idx=0,
+                idx=max(0, n_cuts - 1),
                 sc=ig_sc,
                 spoken_line=ig_line_text,
                 dur=cta_dur,
@@ -2584,6 +2594,8 @@ def render_hyperframes_video(
     <script>window.__timelines["main"] = gsap.timeline({{ paused: true }});</script>
   </body>
 </html>"""
+            if ig_sc.get("cp_layout"):
+                ig_index="\n".join(row for row in ig_index.splitlines() if 'id="hud"' not in row)
             (ig_proj / "index.html").write_text(ig_index, encoding="utf-8")
             ig_cta_mp4 = ig_proj / "ig_cta.mp4"
             _run_hf_cli(
@@ -2608,9 +2620,10 @@ def render_hyperframes_video(
                 check=True,
             )
             if ig_final.is_file() and ig_final.stat().st_size > 10_000:
+                shorts_director.check_export(ig_final,ig_total_span,env)
                 ig_output = ig_final
-        except Exception:
-            ig_output = final_output
+        except Exception as exc:
+            raise RuntimeError("IG outro failed. YouTube export retained locally, auto-upload halted.") from exc
 
     return {
         "project_dir": str(proj_dir),

@@ -34,28 +34,28 @@ GEMINI_VOICES: dict[str, dict[str, str]] = {
         "label": "Gemini Charon",
         "gender": "Male",
         "accent": "Trending Viral Shorts Creator",
-        "delivery": "Charismatic, warm, fast-paced Indian YouTube Shorts tech creator speaking natural conversational Hindi and Hinglish with crisp hook energy and zero long pauses.",
+        "delivery": "Genuine young Indian male creator talking directly to a close friend near a studio mic: warm chest resonance, authentic emotional rise-and-fall, curious intrigue on questions, serious weight on warnings, smiling relief on the solution, natural micro-breaths, never robotic or flat announcer style.",
     },
     "gem_fenrir": {
         "voice_name": "Fenrir",
         "label": "Gemini Fenrir",
         "gender": "Male",
         "accent": "High-Energy Explainer",
-        "delivery": "Punchy, urgent, high-retention Indian Reels storyteller with natural conversational flow and energetic emphasis.",
+        "delivery": "Expressive high-energy Indian male storyteller with genuine excitement, crisp vocal emphasis on surprising numbers, warm human inflection and natural conversational rhythm.",
     },
     "gem_orus": {
         "voice_name": "Orus",
         "label": "Gemini Orus",
         "gender": "Male",
         "accent": "Deep Authoritative Tech",
-        "delivery": "Deep, smooth, confident Indian documentary and cybersecurity Shorts creator with clear steady pacing.",
+        "delivery": "Deep, grounded, emotionally engaging Indian male narrator speaking calmly like an experienced senior engineer sharing insider advice—rich tone, thoughtful pauses, zero stiffness.",
     },
     "gem_puck": {
         "voice_name": "Puck",
         "label": "Gemini Puck",
         "gender": "Male",
         "accent": "Lively Storyteller",
-        "delivery": "Upbeat, friendly, fast-moving Indian tech storyteller tone with expressive human inflection.",
+        "delivery": "Friendly, expressive young Indian male storyteller with natural smile in the voice, lively pitch movement and everyday Hinglish warmth.",
     },
     "gem_kore": {
         "voice_name": "Kore",
@@ -167,7 +167,10 @@ def _call_gemini_tts_wav(
         if language.lower().strip() == "english"
         else "Natural conversational Indian Hindi/Hinglish"
     )
-    style_meta = f"{delivery_style} ({lang_tag}). Speak only the exact input lines directly with no intro."
+    style_meta = (
+        f"{delivery_style} ({lang_tag}). Vary emotion naturally by sentence: sound genuinely curious on questions, "
+        "expressive on revelations, and warm on the closing line. Speak only the exact input lines directly with no intro."
+    )
 
     last_err: Exception | None = None
     for model_name in models:
@@ -307,9 +310,9 @@ def _master_wav_bytes(raw_wav: bytes, sr_out: int = 24000, speed: float = 1.04) 
     spd = max(0.85, min(1.25, float(speed)))
     af = [
         "highpass=f=75",
-        "equalizer=f=145:t=q:w=1.2:g=2.4",
-        "equalizer=f=3200:t=q:w=1.2:g=1.6",
-        "acompressor=threshold=-16dB:ratio=2.8:attack=5:release=60",
+        "equalizer=f=135:t=q:w=1.1:g=2.6",
+        "equalizer=f=3200:t=q:w=1.2:g=0.8",
+        "acompressor=threshold=-16dB:ratio=2.4:attack=6:release=70",
     ]
     if abs(spd - 1.0) > 0.01:
         af.append(f"atempo={spd:.3f}")
@@ -590,7 +593,7 @@ def synthesize_edge_tts_project(
         wav_path = Path(td) / "edge_raw.wav"
 
         async def _save() -> None:
-            comm = edge_tts.Communicate(spoken_text, voice_name, rate="+6%")
+            comm = edge_tts.Communicate(spoken_text, voice_name, rate="+0%")
             await comm.save(str(mp3_path))
 
         asyncio.run(_save())

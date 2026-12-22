@@ -11,7 +11,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 
-from app import db, hyperframes_engine, instagram_client, media_prep, research_ai, style_themes, video_engine, viral_research, youtube_client
+from app import shorts_director, db, hyperframes_engine, instagram_client, media_prep, research_ai, style_themes, video_engine, viral_research, youtube_client
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PIPELINE_LOCK = threading.Lock()
@@ -233,7 +233,14 @@ def run_autonomous_video_job(
         db.update_video_record(video_id, status="scripting")
         _set_progress(video_id, "scripting")
         db.add_log(f"Writing, rating & polishing '{theme_info['name']}' script...", video_id=video_id)
+        fmt = "legacy"
+        if str(settings.get("render_engine") or "hyperframes").strip().lower()=="hyperframes":
+            recent_db = shorts_director.recent_formats(db.list_videos(limit=24))
+            recent = recent_db if recent_db else db.list_recent_formats(limit=3)
+            fmt = shorts_director.choose(topic, video_id or 1, recent)
+            db.add_log(f"Composition route: {fmt}",video_id=video_id)
         pkg = research_ai.generate_script_and_storyboard(
+            direction=fmt,
             topic=topic,
             angle=angle,
             niche=settings["niche"],
@@ -245,6 +252,7 @@ def run_autonomous_video_job(
             social_refs=social_refs,
             uploaded_images=uploaded_images,
         )
+        shorts_director.assign(pkg["storyboard"],fmt)
         rating = pkg.get("script_rating") or {}
         db.update_video_record(
             video_id,
@@ -262,7 +270,7 @@ def run_autonomous_video_job(
             storyboard=pkg["storyboard"],
         )
         db.add_log(
-            f"Script rated {rating.get('overall', 9.0)}/10 ({len(pkg['lines'])} cuts, style={chosen_style}): '{pkg['title']}'",
+            f"Script rated {rating.get('overall', 'unrated')}/10 ({len(pkg['lines'])} cuts, style={chosen_style}): '{pkg['title']}'",
             video_id=video_id,
         )
 
@@ -315,7 +323,7 @@ def run_autonomous_video_job(
         )
 
         # 4. Auto-upload to YouTube if enabled & connected (keep status='rendered' if YT limit/error happens)
-        if bool(settings["auto_upload_youtube"]):
+        if os.getenv("CP_PREVIEW") != "1" and bool(settings["auto_upload_youtube"]):
             if youtube_client.is_youtube_connected():
                 _set_progress(video_id, "uploading")
                 try:
@@ -343,7 +351,7 @@ def run_autonomous_video_job(
                 )
 
         # 4b. Auto-upload to Instagram Reels if enabled & connected
-        if bool(settings.get("auto_upload_instagram")):
+        if os.getenv("CP_PREVIEW") != "1" and bool(settings.get("auto_upload_instagram")):
             if instagram_client.is_instagram_connected():
                 _set_progress(video_id, "uploading")
                 try:
@@ -374,6 +382,7 @@ def run_autonomous_video_job(
                 slot=slot_pillar,
                 youtube_url=str(final_row.get("youtube_url") or ""),
                 instagram_url=str(final_row.get("instagram_url") or ""),
+                cp_format=fmt,
             )
         except Exception:
             pass
@@ -401,6 +410,8 @@ def upload_existing_video_to_youtube(
     privacy_override: str | None = None,
 ) -> dict[str, str]:
     """Upload or schedule a rendered video on YouTube (immediate or publishAt)."""
+    if os.getenv("CP_PREVIEW")=="1":
+        raise RuntimeError("Upload disabled in CP_PREVIEW mode")
     video = db.get_video(video_id)
     if not video:
         raise ValueError(f"Video #{video_id} not found.")
@@ -504,6 +515,8 @@ def upload_existing_video_to_instagram(
     settings: dict[str, Any] | None = None,
 ) -> dict[str, str]:
     """Upload a rendered 9:16 video to Instagram Reels using Meta Graph API + cloudflared tunnel."""
+    if os.getenv("CP_PREVIEW")=="1":
+        raise RuntimeError("Upload disabled in CP_PREVIEW mode")
     video = db.get_video(video_id)
     if not video:
         raise ValueError(f"Video #{video_id} not found.")

@@ -1,0 +1,28 @@
+.FRAME{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(#8499c521 2px,transparent 2px) 0 0/36px 36px,var(--bg);color:var(--ink);font:700 48px/1.23 PoppinsLocal,NirmalaLocal,Arial,sans-serif;overflow-wrap:anywhere}
+.FRAME *{box-sizing:border-box}
+.FRAME header{position:absolute;left:90px;right:154px;top:132px;display:flex;justify-content:space-between;font-size:32px;color:var(--accent);letter-spacing:2px}
+.FRAME h1{margin:0;position:absolute;left:90px;top:212px;width:840px;line-height:1.13;letter-spacing:-2px}
+.FRAME main{position:absolute;top:470px;left:90px;width:840px;height:850px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px}
+.FRAME article,.FRAME .node,.FRAME .steps{background:white;padding:42px;width:100%;border-radius:38px;box-shadow:0 22px 42px #18366318}
+.FRAME .row{display:flex;align-items:center;gap:22px;padding:28px 0;font-size:39px;border-bottom:3px solid #e7edf5}
+.FRAME .row span{min-width:0}
+.FRAME b,.FRAME small,.FRAME .arrow{color:var(--accent)}
+.FRAME small{display:block;font-size:30px;letter-spacing:2px;margin-bottom:20px}
+.FRAME .phone{position:relative;width:650px;min-height:800px;border:16px solid #12182b;border-radius:80px;padding:44px}
+.FRAME i{display:block;margin:0 auto 68px;background:#12182b;width:148px;height:34px;border-radius:30px}
+.FRAME .phone .row{font-size:33px}
+.FRAME .tap{width:66px;height:66px;border:8px solid var(--accent);border-radius:50%;position:absolute;bottom:50px;right:65px;background:#164dcc28}
+.FRAME .side{border-left:16px solid #8192b0;font-size:51px}
+.FRAME .side:last-child{border-color:var(--accent);transform:translateX(28px)}
+.FRAME .flow{width:90%;text-align:center;font-size:42px}
+.FRAME .node{padding:30px;border:3px solid var(--accent)}
+.FRAME .arrow{font:700 64px Arial}
+.FRAME .sheet{position:relative;padding-bottom:90px}
+.FRAME .seal{position:absolute;right:36px;bottom:-36px;transform:rotate(-7deg);background:white;padding:12px 25px;border:8px solid var(--accent);color:var(--accent);font-size:47px}
+.FRAME .quote{width:100%;font-size:55px;border-top:3px solid #637594;padding-top:20px}
+.FRAME .quote:first-child{color:var(--accent)}
+.FRAME .closing{background:var(--accent);color:white;padding:34px;border-radius:44px}
+.FRAME img{width:100%;height:100%;object-fit:contain}
+.FRAME .cap{position:absolute;left:78px;width:860px;bottom:358px;opacity:0;background:#101b32;border-radius:25px;color:white;text-align:center;padding:18px 24px;font-size:47px}
+.FRAME em{color:#ffda55;font-style:normal}
+.FRAME .track{position:absolute;left:90px;bottom:298px;width:840px;height:9px;background:var(--accent);transform-origin:left}

@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from app.shorts_director import ROUTES
 from google import genai
 from google.genai import types
 
@@ -304,7 +305,7 @@ def _critique_and_polish_script(
         for i, c in enumerate(cuts)
     ]
     prompt = f"""
-You are a tough Chief Viral Video Editor reviewing a 25-40 second Hinglish/English tech Short/Reel before voiceover & rendering.
+You are a tough Chief Viral Video Editor reviewing a short-form Hinglish/English tech Short/Reel before voiceover & rendering.
 Topic: {topic}
 Slot Pillar: {slot_pillar or 'Tech/AI/Coding Explainer'}
 
@@ -344,24 +345,12 @@ Return ONLY valid JSON:
                 for k in ("text", "tts", "caps", "card_title", "card_lines"):
                     if upd.get(k):
                         cuts[idx][k] = upd[k]
-        if isinstance(rating, dict) and rating:
-            data["script_rating"] = {
-                "overall": float(rating.get("overall") or 9.0),
-                "hook": float(rating.get("hook") or 9.0),
-                "clarity": float(rating.get("clarity") or 9.0),
-                "retention": float(rating.get("retention") or 9.0),
-                "share_save": float(rating.get("share_save") or 9.0),
-                "summary": str(rating.get("summary") or "Verified & polished for 0-2s hook retention.").strip(),
-            }
+        scores={key: float(rating[key]) for key in ("overall","hook","clarity","retention","share_save")}
+        if not all(1<=x<=10 for x in scores.values()):
+            raise ValueError("Invalid rating")
+        data["script_rating"]={**scores,"summary":str(rating.get("summary") or "Draft assessment only")}
     except Exception:
-        data.setdefault("script_rating", {
-            "overall": 9.0,
-            "hook": 9.0,
-            "clarity": 9.0,
-            "retention": 9.0,
-            "share_save": 9.0,
-            "summary": "Technical accuracy & pacing verified.",
-        })
+        data["script_rating"]={"summary":"Draft review unavailable. Render unverified."}
     return data
 
 
@@ -376,10 +365,14 @@ def generate_script_and_storyboard(
     slot_pillar: str = "",
     social_refs: list[str] | None = None,
     uploaded_images: list[dict[str, Any]] | None = None,
+    direction: str = "legacy",
 ) -> dict[str, Any]:
     """Generate YouTube/IG metadata + 9-11 fast-paced cuts + self-rated script + Inside Out storyboard."""
     num_cuts = 9 if target_duration <= 34 else 10 if target_duration <= 44 else 11
-    word_budget = "65-85" if target_duration <= 34 else "80-100" if target_duration <= 44 else "105-125"
+    if direction in ROUTES:
+        num_cuts=max(5,round(target_duration / {"guide":4.4,"editorial":4.9,"contrast":3.9,"checklist":3.6,"evidence":4.2,"journey":4.6}[direction]))
+    word_budget=f"{round(target_duration*1.95)}-{round(target_duration*2.28)}"
+    brief=ROUTES.get(direction,("Use the standard presenter layout.",""))[0]
     lang_norm = language.lower().strip()
     if lang_norm == "english":
         lang_rules = (
@@ -394,7 +387,7 @@ def generate_script_and_storyboard(
     else:
         lang_rules = (
             '- "text": Natural conversational Hinglish in Roman script (e.g., "128 GB ke phone mein 1000 movies kaise chalti hain?").\n'
-            '- "tts": Same exact spoken words written for the ear in Devanagari Hindi + spaced acronyms (e.g., "एक सौ अट्ठाईस जी बी के phone में हज़ार movies कैसे चलती हैं?") — keep display spelling separate from spoken pronunciation!'
+            '- "tts": Same exact spoken words written for the ear in Devanagari Hindi + spaced acronyms (e.g., "एक सौ अट्ठाईस जी बी के phone में हज़ार movies कैसे चलती हैं?") — use natural spoken punctuation (commas, "...", "—", "!", "?") so the male creator voice carries real human warmth, curiosity and emotion instead of flat reading!'
         )
 
     handle_clean = cta_handle.strip() or "Coder Pavan"
@@ -411,8 +404,10 @@ Create a complete short-video package:
 - Slot Pillar: {slot_pillar or 'Tech Facts / Coding / AI & Business'}
 - Social References Used: {', '.join(social_refs or []) or 'Global Tech/AI/Business Viral Trends'}
 - Niche: {niche}
-- Target Duration: ~{target_duration} seconds (tight 25-40 seconds! Strictly under 58 seconds!)
+- Target Duration: ~{target_duration} seconds
 - Total Spoken Word Budget: {word_budget} spoken words across all cuts combined
+- Visual direction: {brief}
+- Add "layout" per cut. Select flow only for sequential events, compare for a genuine pair, steps for ordered tasks, phone for a mobile example, stamp for status, type for a key takeaway. For compare give both left_label and right_label and exactly two related card_lines. For flow supply 2-3 short connected labels. Use ASCII or Roman Hinglish on cards, one short thought per row. Never put code fragments into an unrelated illustration.
 - Exact Cut Count: {num_cuts} cuts
 - Closer CTA Channel Name: {handle_clean}
 
@@ -424,7 +419,7 @@ Narration, Content Accuracy & Ear-First Rules:
 - Cut 1 MUST open IMMEDIATELY with an accurate, curiosity-driven 1-4 second scroll-stop hook. SKIP all introductions, greetings ("Hello guys"), and channel logos before the hook.
 - Follow ONE familiar concrete example throughout all cuts, showing clear cause-and-effect!
 - Cut {num_cuts} MUST end by telling viewers to SUBSCRIBE to {handle_clean} (for Hinglish: "Aise hi tech videos ke liye {handle_clean} ko subscribe zaroor karein!", and in "tts": "ऐसे ही tech videos के लिए {handle_spoken} को subscribe ज़रूर करें!").
-- Keep each cut crisp (6 to 10 spoken words) so dynamic captions stay <= 2 lines (3-7 words per phrase) and total spoken audio stays tight.
+- Keep each cut crisp (about {max(4,round(target_duration*2.1/num_cuts))} spoken words) so dynamic captions stay <= 2 lines (3-7 words per phrase) and total spoken audio stays tight.
 - NEVER put "Voice Direction:", "Scene:", speaker names, or stage directions in "text" or "tts".
 - "caps": Uppercase 1-3 short chunks separated by " | ", with EXACTLY ONE word per chunk prefixed with "*" for highlight (e.g. "*RUKO! | YEH *RULE | *JAAN LO!"). Keep caption words in Roman/English letters only.
 
@@ -468,6 +463,7 @@ Return ONLY valid JSON:
       "tts": "Spoken TTS text",
       "caps": "CHUNK *ONE | CHUNK *TWO",
       "scene_type": "hook_headline",
+      "layout": "choose by the meaning of this cut",
       "bg": "xray",
       "badge": "60 SEC WEBSITE",
       "sub_badge": "NO CODING NEEDED",
@@ -522,6 +518,7 @@ Return ONLY valid JSON:
             card_lines = [text[:30]]
 
         storyboard.append({
+            "layout": str(c.get("layout") or ""),
             "scene_type": st,
             "bg": bg,
             "badge": str(c.get("badge") or "")[:24],
@@ -536,20 +533,26 @@ Return ONLY valid JSON:
             "handle": handle_clean,
         })
 
-    # Ensure every uploaded photo appears cleanly in the storyboard (Mode A guarantee)
-    if uploaded_images and len(storyboard) >= 3:
-        used_refs = {sc.get("photo_ref") for sc in storyboard if sc.get("photo_ref")}
-        for im in uploaded_images:
-            ref = f"photo_{im['index']}"
-            if ref not in used_refs:
-                target_cut = 1 if im["index"] == 0 else min(len(storyboard) - 2, 1 + im["index"] * 2)
-                storyboard[target_cut]["photo_ref"] = ref
-                storyboard[target_cut]["scene_type"] = "photo_showcase"
-                used_refs.add(ref)
-        for i_sc, sc in enumerate(storyboard):
-            if sc.get("scene_type") == "photo_showcase" and not sc.get("photo_ref"):
-                sc["photo_ref"] = f"photo_{i_sc % len(uploaded_images)}"
-
+    refs=list(dict.fromkeys(f"photo_{im['index']}" for im in uploaded_images or []))
+    used=set()
+    for n,sc in enumerate(storyboard):
+        ref=sc.get("photo_ref")
+        if n==len(storyboard)-1 or ref not in refs or ref in used:
+            sc["photo_ref"]=""
+            if sc["scene_type"]=="photo_showcase":sc["scene_type"]="hook_headline" if not n else "terminal_live"
+        else:
+            used.add(ref)
+    free=[i for i,sc in enumerate(storyboard[:-1]) if not sc["photo_ref"]]
+    busy=[i for i,sc in enumerate(storyboard[:-1]) if sc["photo_ref"]]
+    missing=[r for r in refs if r not in used]
+    if len(missing)>len(free):raise ValueError("More photos than proof slots. Split this reel.")
+    for k,ref in enumerate(missing):
+        target=(k+.5)*(len(storyboard)-1)/len(missing)
+        slot=min(free,key=lambda i:(any(abs(i-j)==1 for j in busy),abs(i-target),i))
+        free.remove(slot)
+        busy.append(slot)
+        storyboard[slot].update(photo_ref=ref,scene_type="photo_showcase")
+    if len(clean_lines)<4 or len(clean_lines)!=len(cuts):raise ValueError("Missing speech in draft. Regenerate before synthesis.")
     if not clean_lines:
         raise RuntimeError("No valid script lines remained after sanitization.")
 

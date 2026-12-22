@@ -1,9 +1,54 @@
 ---
 name: coder-pavan-studio
-description: "Create, edit, audit and improve original Hindi or Hinglish tech Reels and YouTube Shorts from uploaded images, clips, voice or a topic. Use for video banao, photo se reel, HyperFrames animation, voiceover, free BGM, SFX, captions, rating, fixes or editable source export."
+description: "Direct varied layouts in ai-shorts-automation, fix repeating templates, create, edit, audit and improve original Hindi or Hinglish tech Reels and YouTube Shorts from uploaded images, clips, voice or a topic. Use for video banao, photo se reel, HyperFrames animation, voiceover, free BGM, SFX, captions, rating, fixes or editable source export."
 ---
 
-# Coder Pavan Studio
+# Coder Pavan Studio v2 — production director
+
+Apply this section first in ai-shorts-automation. The old photo fallback below is only for rough previews. For the dashboard, changing this Markdown by itself does not change rendered jobs. Confirm app/shorts_director.py, app/shorts_director.css and both pipeline integrations exist. If missing implement the contract below in a fresh working copy before promising a dashboard change.
+
+## Project-specific operating procedure
+
+1. Read the existing app settings and use the HyperFrames engine. Do not start the scheduler for QA. Run with CP_PREVIEW=1 in the current process. Turn off automatic uploads in any independent workers. This mode gates publishing in app/pipeline.py only. A preview can still contact text, TTS and media providers. Private photos may go to the current Gemini image analyzer. Use a local-only mock or ask before external transfer if consent is unclear. Never print secrets.
+2. Run python -m unittest discover -s tests -v. Check Node, FFmpeg, ffprobe, the pinned dependencies and local fonts. For a Windows 8 GB laptop keep one render at a time. Prefer a short preview before a long batch. Do not assume cloud model IDs, quotas or provider availability.
+3. Read the last three recorded cp_format values. Default CP_FORMAT=auto. Choose by topic and avoid those three when possible. Set the variable before starting the dashboard. For an explicit request use guide, journey, contrast, checklist, evidence, editorial or legacy. Restore auto for the next batch. The style dropdown still controls the base palette and legacy renderer. An explicit director route controls the composition independently.
+4. Build a story before the theme. Keep the viewer's question in one sentence. Show a visibly different opening from the preceding upload. Change proof, pace, framing and ending. For the same topic try a diagnostic test, then an ordered flow, then a before/after. Keep cause and effect truthful. A photo_ref overrides the interior layout. Never use comparisons for unrelated rows.
+5. Save one storyboard object per spoken line. Include scene_type for the existing engine plus layout, badge, big_word, card_title, card_lines, danger, photo_ref and optional left_label, right_label. Keep layout compatible with the words. A traceable real screenshot beats a reconstructed UI. For a real photo use an existing photo_N token. Keep the last cut as a brief platform-specific CTA because the IG outro replaces that cut. Put all essential proof before it. No fake promise to DM.
+6. Inspect projects/hf_<id>_<slug>/direction.json, cue_list.json, captions/captions.srt, assets/narration.wav, audio/mix.wav, compositions/scene_*.html and export-check.json. Read actual cp_layout values. Confirm both exports have matching language and platform-specific CTA. Review technical terms aloud. Confirm that a UI illustration is clearly marked. If disabled captions are requested keep SRT.
+7. For repeat-pattern QA, compare the opening layout and first four non-photo layouts with the last three jobs. If any full sequence repeats, re-plan with a different valid route. If a mobile example occupies most of the edit, vary crop or selection state using approved screenshots. The runtime remembers route IDs, not perceptual similarity. The agent must check actual renders. Skipping a missing review yields unrated. Never report a draft score as an export score.
+8. In a clean output directory save the selected source files, environment variable names without values, a README, credentials-free assets manifest and the QA evidence. Never run a publish action while auditing.
+
+## Seventh reference — 81.4 s, 720 × 1280, 30 fps
+
+Use the supplied Neerajrajput.ai clip as a visual grammar reference. The sampled opening contains a pale grid, bold two-level heading, red failure stamp by 2.94 s, then a list at 8.82 s. Around 13–27 s the diagram explains a state change. Around 33–60 s a large phone and a highlighted control carry the tutorial. At about 67 s a branch illustration offers another option. Around 70–81 s the video switches to a guide and follow prompt. The voice is close and clear, with short pauses, a low rhythm, a transition sound near 10 s and a confirmation tone around 40 s. Do not infer a voice model or reuse the source speaker, logo, music, account numbers, claims or CTA offer. Verify policy and finance claims independently before producing public advice.
+
+### Six default routes
+
+| Route | Opening and proof | Direction for voice and sound |
+|---|---|---|
+| guide | Stamp → cause → mobile action → check | Pause after the problem. Short tap at visible contact. |
+| journey | Follow a packet or photo through named nodes | Emphasize verbs. Keep music still during the explanation. |
+| contrast | Show a meaningful pair and the deciding test | Equal pace and level for both choices. No winner without evidence. |
+| checklist | Three quick actions and a result | Give each action its own breath. One confirmation at the end. |
+| evidence | Visible symptom then verification | Calm diagnostic question. No repetitive alarm. |
+| editorial | Large type, one concrete example and a takeaway | One measured pause before the answer. |
+
+Use stamp, phone, flow, compare, steps, type, photo and end as the eight layout IDs. A phone illustration is a schematic. For accurate product UI use the uploaded, redacted screen. Under 1080×1920 keep titles under 26 characters where possible, mobile rows below 22, a maximum of three rows and captions near the lower safe area. If a row overflows, rewrite or split the shot. Avoid shrinking text to hide overflow.
+
+### Voice and timing example
+
+- Display — “Phone ki photo laptop par kaise aayi?”
+- Speech — “फ़ोन की फ़ोटो लैपटॉप पर कैसे आई?”
+- Action — illustrate phone → remote copy → laptop. Show the same image at both ends, then demonstrate one verified limitation.
+- Deliver narration separately. Where permitted use the configured Gemini voice first or Edge fallback. These are network services. Hindi Edge fallback defaults to hi-IN-MadhurNeural. Set CP_HINDI_VOICE=hi-IN-SwaraNeural for a different fallback. This setting does not change the primary voice. For an offline tool verify the installed Hindi model and redistribution terms first. Do not claim automatic integration of a model that has no adapter.
+- Phrase timing in this code is approximate within aligned lines. Listen at 0.75× around cut boundaries. Manually align taps and captions to the final audio if they drift. Never convert an inaudible voice to a pass by normalizing the music.
+
+### Tool choice
+
+Use the following catalogue to select the smallest working set. Log actually executed tools and versions in tools-used.md. Current production path uses HyperFrames, FFmpeg, Pillow and optionally Whisper. The dashboard also has external dependencies including Gemini, Edge TTS and GSAP. Do not describe all of them as open source. Do not install 50 packages at once. Separate program licenses from voices, weights, assets and hosting. Use approved integrations only. Optional offline demonstration in examples/preview.py uses FFmpeg with flite, ReportLab and PyMuPDF. This is a separate test renderer using English speech.
+
+## General production rules
+
 
 Work as the editor and implementer. Answer the creator in simple Hinglish. Execute available production steps, render and inspect the result. Keep the original files intact. Never say a video was rendered, heard or rated without the corresponding evidence.
 
@@ -137,3 +182,60 @@ Award points using evidence. Give full credit for a verified pass, about half fo
 ### Handoff
 
 Keep a local editable project. Export final.mp4 only after checks, otherwise label the file candidate or preview. Deliver the video, cover, SRT, post copy, credits, QA report and a source ZIP. Include script, scene plan, prompts, editable HTML/CSS/JS or FFmpeg commands, dependency versions, cleared images, separate permitted WAV stems, fonts and licenses where allowed, asset manifest, and rebuild instructions. Exclude secrets, unrelated uploads, caches, node_modules and restricted raw assets. Test a clean rebuild or explain missing dependencies. Summarize in Hinglish with links, measured duration, score, biggest improvement and remaining limitations. Leave publishing to a separate explicit request.
+
+## 50 open-source repositories selected for short-video work
+
+Ordered by approximate GitHub stars within this selection, checked 22 December 2026. Review licenses at the pinned revision before deployment.
+
+| # | Repository | Use | License signal |
+|---|---|---|---|
+| 1 | [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI) | generation graphs | GPL-3.0 |
+| 2 | [mrdoob/three.js](https://github.com/mrdoob/three.js) | 3D camera | MIT |
+| 3 | [openai/whisper](https://github.com/openai/whisper) | transcript | MIT |
+| 4 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | HTML scene rendering | Apache-2.0 |
+| 5 | [microsoft/playwright](https://github.com/microsoft/playwright) | layout tests | Apache-2.0 |
+| 6 | [puppeteer/puppeteer](https://github.com/puppeteer/puppeteer) | browser capture | Apache-2.0 |
+| 7 | [opencv/opencv](https://github.com/opencv/opencv) | object tracking | Apache-2.0 |
+| 8 | [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) | flow diagrams | MIT |
+| 9 | [juliangarnier/anime](https://github.com/juliangarnier/anime) | SVG motion | MIT |
+| 10 | [FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg) | encode and mix | LGPL/GPL build |
+| 11 | [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) | CPU recognition | MIT |
+| 12 | [facebookresearch/segment-anything](https://github.com/facebookresearch/segment-anything) | masks | Apache-2.0 |
+| 13 | [pixijs/pixijs](https://github.com/pixijs/pixijs) | GPU sprites | MIT |
+| 14 | [mifi/lossless-cut](https://github.com/mifi/lossless-cut) | source trimming | GPL-2.0 |
+| 15 | [coqui-ai/TTS](https://github.com/coqui-ai/TTS) | voice generation | MPL-2.0 |
+| 16 | [manimCommunity/manim](https://github.com/manimCommunity/manim) | educational diagrams | MIT |
+| 17 | [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) | upscale | BSD-3-Clause |
+| 18 | [motiondivision/motion](https://github.com/motiondivision/motion) | DOM animation | MIT |
+| 19 | [huggingface/diffusers](https://github.com/huggingface/diffusers) | image pipelines | Apache-2.0 |
+| 20 | [lllyasviel/ControlNet](https://github.com/lllyasviel/ControlNet) | pose guidance | Apache-2.0 |
+| 21 | [airbnb/lottie-web](https://github.com/airbnb/lottie-web) | vector icons | MIT |
+| 22 | [fabricjs/fabric.js](https://github.com/fabricjs/fabric.js) | layer editor | MIT |
+| 23 | [SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper) | faster captions | MIT |
+| 24 | [m-bain/whisperX](https://github.com/m-bain/whisperX) | word alignment | BSD-2-Clause |
+| 25 | [lucide-icons/lucide](https://github.com/lucide-icons/lucide) | icons | ISC + notices |
+| 26 | [danielgatis/rembg](https://github.com/danielgatis/rembg) | cutout | MIT |
+| 27 | [blender/blender](https://github.com/blender/blender) | 3D reconstruction | GPL-3.0+ |
+| 28 | [audacity/audacity](https://github.com/audacity/audacity) | waveform review | GPL-3.0 |
+| 29 | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | offline speech | Apache-2.0 |
+| 30 | [konvajs/konva](https://github.com/konvajs/konva) | canvas editor | MIT |
+| 31 | [Zulko/moviepy](https://github.com/Zulko/moviepy) | Python compositing | MIT |
+| 32 | [SubtitleEdit/subtitleedit](https://github.com/SubtitleEdit/subtitleedit) | caption correction | MIT |
+| 33 | [pytest-dev/pytest](https://github.com/pytest-dev/pytest) | regression tests | MIT |
+| 34 | [python-pillow/Pillow](https://github.com/python-pillow/Pillow) | photo normalization | MIT-CMU |
+| 35 | [svgdotjs/svg.js](https://github.com/svgdotjs/svg.js) | SVG overlays | MIT |
+| 36 | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | speech detection | MIT |
+| 37 | [facebookresearch/demucs](https://github.com/facebookresearch/demucs) | stem isolation | MIT |
+| 38 | [librosa/librosa](https://github.com/librosa/librosa) | beat timing | ISC |
+| 39 | [jiaaro/pydub](https://github.com/jiaaro/pydub) | audio edits | MIT |
+| 40 | [OpenShot/openshot-qt](https://github.com/OpenShot/openshot-qt) | manual finishing | GPL-3.0+ |
+| 41 | [scikit-image/scikit-image](https://github.com/scikit-image/scikit-image) | frame similarity | BSD family |
+| 42 | [OHF-Voice/piper1-gpl](https://github.com/OHF-Voice/piper1-gpl) | local TTS | GPL-3.0 |
+| 43 | [KDE/kdenlive](https://github.com/KDE/kdenlive) | manual edit | GPL-3.0 |
+| 44 | [xiph/rnnoise](https://github.com/xiph/rnnoise) | speech denoise | BSD-3-Clause |
+| 45 | [Breakthrough/PySceneDetect](https://github.com/Breakthrough/PySceneDetect) | shot boundaries | BSD-3-Clause |
+| 46 | [PyAV-Org/PyAV](https://github.com/PyAV-Org/PyAV) | frame inspection | BSD-3-Clause |
+| 47 | [mltframework/mlt](https://github.com/mltframework/mlt) | timeline engine | LGPL-2.1 |
+| 48 | [libass/libass](https://github.com/libass/libass) | subtitle rendering | ISC |
+| 49 | [csteinmetz1/pyloudnorm](https://github.com/csteinmetz1/pyloudnorm) | loudness meter | MIT |
+| 50 | [tkarabela/pysubs2](https://github.com/tkarabela/pysubs2) | subtitle timing | MIT |

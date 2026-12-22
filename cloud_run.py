@@ -64,6 +64,7 @@ def configure_cloud_defaults(skip_youtube: bool = False, skip_instagram: bool = 
         "youtube_privacy": "public",
         "auto_upload_youtube": 0 if skip_youtube else 1,
         "auto_upload_instagram": 0 if skip_instagram else 1,
+        "show_subtitles": 1,
     }
     if os.environ.get("IG_CTA_HANDLE"):
         updates["ig_cta_handle"] = os.environ["IG_CTA_HANDLE"].strip()
