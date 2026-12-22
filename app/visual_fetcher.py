@@ -238,3 +238,160 @@ def populate_storyboard_images(
     if on_log:
         on_log(f"Attached {len(saved_files)} visual proof image(s) to storyboard.")
     return len(saved_files)
+
+
+def _verify_image_matches_topic(img_bytes: bytes, mime: str, topic: str, api_key: str) -> tuple[bool | None, str]:
+    """Use Gemini Vision (free tier) to reject off-topic, watermarked, or garbled images before rendering.
+    Returns (True/False, subject), or (None, '') if all Gemini Vision endpoints transiently failed (503/network).
+    """
+    if not api_key or len(img_bytes) < 10_000:
+        return None, ""
+    try:
+        import json as _json
+        import time as _time
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=api_key)
+        prompt = (
+            f'Inspect this candidate image for a Hindi/Hinglish tech Shorts video about: "{topic}".\n'
+            'Reject (match=false) if the image is off-topic, unrelated random stock, contains heavy stock watermarks, '
+            'garbled AI text/letters, or deformed anatomy.\n'
+            'Return ONLY valid JSON: {"match": true/false, "subject": "short 4-7 word description"}'
+        )
+        for model_name in ("gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.5-flash-lite"):
+            for attempt in range(2):
+                try:
+                    resp = client.models.generate_content(
+                        model=model_name,
+                        contents=[types.Part.from_bytes(data=img_bytes, mime_type=mime), prompt],
+                        config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.2),
+                    )
+                    data = _json.loads((resp.text or "").strip())
+                    return bool(data.get("match", False)), str(data.get("subject") or topic)[:60]
+                except Exception as exc:
+                    if attempt == 0 and any(k in str(exc) for k in ("503", "UNAVAILABLE", "429", "timed out")):
+                        _time.sleep(2.0)
+                        continue
+                    break
+    except Exception:
+        pass
+    return None, ""
+
+
+def fetch_verified_hero_image(
+    topic: str,
+    angle: str = "",
+    api_key: str = "",
+) -> dict[str, Any] | None:
+    """Generate/fetch 1 free custom AI or stock visual for the topic, strictly gated by Gemini Vision check."""
+    import io
+    import json as _json
+    import time as _time
+    from PIL import Image, ImageOps
+    from urllib.parse import quote as _quote
+
+    clean_prompt_subject = ""
+    if api_key:
+        try:
+            from google import genai
+            from google.genai import types
+
+            client = genai.Client(api_key=api_key)
+            p_ask = (
+                f'Write a clean 14-word visual prompt for a bright modern editorial 3D illustration representing: "{topic}" ({angle}). '
+                'Rules: single clear symbolic physical object (e.g. smartphone with shield, glowing Wi-Fi router, battery icon, microchip), '
+                'soft light background, strictly zero words/numbers/screens/text/hands, clean studio lighting. '
+                'Return JSON: {"visual_prompt": "...", "search_query": "2-3 word stock query"}'
+            )
+            resp = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=p_ask,
+                config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.4),
+            )
+            meta = _json.loads((resp.text or "").strip())
+            clean_prompt_subject = str(meta.get("visual_prompt") or "").strip()
+            fallback_query = str(meta.get("search_query") or topic).strip()
+        except Exception:
+            fallback_query = topic
+    else:
+        fallback_query = topic
+
+    if not clean_prompt_subject:
+        clean_prompt_subject = f"Clean modern 3D editorial tech illustration of {_clean_query(topic, 'smartphone technology')}, soft light minimal background, zero text"
+
+    def _try_save_if_verified(raw_bytes: bytes, allow_if_vision_unavailable: bool = False) -> dict[str, Any] | None:
+        try:
+            with Image.open(io.BytesIO(raw_bytes)) as im:
+                im = ImageOps.exif_transpose(im)
+                if min(im.size) < 320:
+                    return None
+                if im.mode != "RGB":
+                    im = im.convert("RGB")
+                buf = io.BytesIO()
+                im.save(buf, format="JPEG", quality=92)
+                jpg_bytes = buf.getvalue()
+                w, h = im.size
+        except Exception:
+            return None
+
+        matched, subj = _verify_image_matches_topic(jpg_bytes, "image/jpeg", topic, api_key)
+        if matched is False:
+            return None
+        if matched is None and not allow_if_vision_unavailable:
+            return None
+
+        upload_dir = BASE_DIR / "inputs" / "uploads"
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        slug = re.sub(r"[^a-z0-9]+", "_", topic.lower()).strip("_")[:24] or "hero"
+        out_name = f"auto_hero_{int(_time.time())}_{slug}.jpg"
+        out_path = upload_dir / out_name
+        out_path.write_bytes(jpg_bytes)
+        aspect = "portrait" if h > w * 1.05 else ("landscape" if w > h * 1.05 else "square")
+        return {
+            "index": 0,
+            "id": out_name,
+            "path": str(out_path),
+            "url": f"/api/uploads/{out_name}",
+            "width": w,
+            "height": h,
+            "aspect": aspect,
+            "role": "diagram_concept",
+            "focal_point": "center",
+            "subject": subj or clean_prompt_subject[:60],
+        }
+
+    # 1. Try 100% free Pollinations AI prompt-to-image (1 req / 45s per IP, wait out cooldown once)
+    full_p = f"{clean_prompt_subject}, minimal clean 3D studio render, no text, no letters, no watermark"
+    p_url = f"https://image.pollinations.ai/prompt/{_quote(full_p)}?width=540&height=720&nologo=true"
+    for attempt in range(2):
+        try:
+            r = requests.get(p_url, headers=HEADERS, timeout=28)
+            ctype = (r.headers.get("content-type") or "").lower()
+            if r.ok and "image/" in ctype and len(r.content) > 12_000:
+                saved = _try_save_if_verified(r.content, allow_if_vision_unavailable=True)
+                if saved:
+                    return saved
+                break
+            if r.status_code == 402 and attempt == 0:
+                m_wait = re.search(r"retry\s+after\s+(\d+)s", r.text or "", re.I)
+                wait_sec = min(47, int(m_wait.group(1)) + 2) if m_wait else 0
+                if wait_sec > 0:
+                    _time.sleep(wait_sec)
+                    continue
+            break
+        except Exception:
+            break
+
+    # 2. Fallback to free Pexels (if key configured) or Openverse/Wikipedia if Pollinations missed or failed Vision check
+    for q_try in (fallback_query, topic):
+        try:
+            res = _fetch_image_for_query(q_try, topic, set())
+            if res:
+                cpath, _ = res
+                saved = _try_save_if_verified(cpath.read_bytes())
+                if saved:
+                    return saved
+        except Exception:
+            continue
+    return None

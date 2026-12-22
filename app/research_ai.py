@@ -116,11 +116,13 @@ Already covered topics (DO NOT repeat or closely duplicate):
 {avoid_block}
 
 Task:
-1. Brainstorm 3 strong candidate topics tailored to "{pillar_hint}" inspired by world Tech/AI/Business trends or proven viral curiosity formats (like: RAM vs ROM, MongoDB common mistake, ChatGPT how it thinks, How internet actually works, AI startup billion-dollar architecture).
+1. Brainstorm 3 MASS-APPEAL candidate topics tailored to "{pillar_hint}" that everyday Indian smartphone users, students, AND tech/coding audiences will immediately STOP scrolling for, SAVE, and SHARE with friends.
+   - Prefer concrete, actionable, relatable hooks (e.g., hidden Android/Chrome setting, fake UPI/OTP/QR scam red flag, specific real free AI tool trick, how WhatsApp/YouTube/Wi-Fi works behind the scenes) OVER dry backend developer trivia unless the pillar specifically asks for security/coding bugs.
+   - Never fabricate unverified news, fake pricing, or government scheme promises.
 2. Score each candidate on View Potential (0-100) across:
-   - 0-2s Hook Curiosity Gap
-   - Single Clear Concept (explainable in 25-40 sec)
-   - Save/Share Value & Technical Accuracy
+   - 0-2s Hook Curiosity Gap (instant "Wait, really?!" reaction for mass viewers)
+   - Single Clear Concept (explainable with concrete example/setting in 30-35 sec)
+   - Save & Share Trigger (viewer wants to keep or send to a friend/family member)
 3. Select the #1 highest-scoring winner and return ONLY valid JSON:
 {{
   "topic": "Short clear winning topic title in English/Hinglish (max 10 words)",

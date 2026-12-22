@@ -440,14 +440,17 @@ def _temporary_public_video_url(video_path: Path) -> Iterator[str]:
         stop_drain.set()
         try:
             proc.terminate()
-            proc.wait(timeout=4)
+            proc.wait(timeout=3)
         except Exception:
             try:
                 proc.kill()
             except Exception:
                 pass
         try:
-            httpd.shutdown()
+            # Shut down HTTP server in a bounded daemon thread so keep-alive sockets never hang 25m
+            sd_thread = threading.Thread(target=httpd.shutdown, daemon=True)
+            sd_thread.start()
+            sd_thread.join(timeout=2.0)
             httpd.server_close()
         except Exception:
             pass

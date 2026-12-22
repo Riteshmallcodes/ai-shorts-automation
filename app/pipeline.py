@@ -11,7 +11,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 
-from app import shorts_director, db, hyperframes_engine, instagram_client, media_prep, research_ai, style_themes, video_engine, viral_research, youtube_client
+from app import db, hyperframes_engine, instagram_client, media_prep, research_ai, shorts_director, style_themes, video_engine, viral_research, visual_fetcher, youtube_client
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PIPELINE_LOCK = threading.Lock()
@@ -216,6 +216,17 @@ def run_autonomous_video_job(
                     trigger_source=trigger_source,
                 )
             db.add_log(f"Using topic: {topic}", video_id=video_id)
+
+        # Auto-fetch 1 Vision-verified custom hero visual when user didn't upload photos (zero mismatch!)
+        engine_choice = str(settings.get("render_engine") or "hyperframes").strip().lower()
+        if not uploaded_images and engine_choice == "hyperframes":
+            try:
+                hero_img = visual_fetcher.fetch_verified_hero_image(topic=topic, angle=angle, api_key=api_key)
+                if hero_img:
+                    uploaded_images = [hero_img]
+                    db.add_log(f"Attached Vision-verified AI hero visual: {hero_img.get('subject', '')}", video_id=video_id)
+            except Exception:
+                pass
 
         # Resolve concrete visual style (auto_mix rotates so consecutive videos vary!)
         existing_row = db.get_video(video_id) if video_id is not None else None

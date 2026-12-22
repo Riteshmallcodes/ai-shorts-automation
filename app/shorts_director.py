@@ -7,7 +7,7 @@ ROUTES = {
  'contrast': ('Start with two outcomes. Explain one difference, then show a decision rule.', 'compare type steps compare flow stamp'),
  'journey': ('Follow one object from origin through a change to its destination.', 'flow type flow steps phone compare'),
  'checklist': ('Start with three checks. Demonstrate one mistake and how to verify the fix.', 'steps stamp phone compare steps type'),
- 'editorial': ('Open with a concise question. Give context, a concrete example and the answer.', 'type compare flow stamp steps phone'),
+ 'editorial': ('Open with an urgent stamp or clear visual hook, give a concrete example, mechanism and takeaway.', 'stamp compare flow steps phone type'),
  'evidence': ('Start with a visible symptom. Trace the evidence and verify the result.', 'stamp phone compare type flow steps')
 }
 def choose(topic,video_id,recent=(),mode=None):
