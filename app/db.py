@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -411,6 +412,9 @@ def get_last_video_style(exclude_id: int | None = None) -> str:
 
 def add_log(message: str, video_id: int | None = None, level: str = "INFO") -> None:
     now = utc_now_iso()
+    if os.environ.get("CLOUD_STREAM_LOGS") == "1":
+        prefix = f"[#{video_id}] " if video_id is not None else ""
+        print(f"[{now}] {level}: {prefix}{message}", flush=True)
     with get_conn() as conn:
         conn.execute(
             "INSERT INTO run_logs (video_id, level, message, created_at) VALUES (?, ?, ?, ?)",

@@ -139,17 +139,21 @@ def _esc(val: Any) -> str:
     return html.escape(s, quote=True)
 
 
-def _run_hf_cli(args: list[str], cwd: Path, env: dict[str, str], label: str) -> str:
+def _run_hf_cli(args: list[str], cwd: Path, env: dict[str, str], label: str, timeout_sec: int = 480) -> str:
     cmd = ["node", str(HYPERFRAMES_CLI_JS), *args]
-    res = subprocess.run(
-        cmd,
-        cwd=str(cwd),
-        env=env,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
+    try:
+        res = subprocess.run(
+            cmd,
+            cwd=str(cwd),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_sec,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"HyperFrames {label} timed out after {timeout_sec}s.") from exc
     if res.returncode != 0:
         tail = "\n".join((res.stderr or res.stdout).strip().splitlines()[-18:])
         raise RuntimeError(f"HyperFrames {label} failed (exit {res.returncode}):\n{tail}")

@@ -84,6 +84,7 @@ def main() -> int:
     parser.add_argument("--skip-instagram", action="store_true", help="Do not upload to Instagram.")
     parser.add_argument("--dry-run", action="store_true", help="Verify environment, slot, credentials & tools without generating video.")
     args = parser.parse_args()
+    os.environ["CLOUD_STREAM_LOGS"] = "1"
 
     cred_status = restore_credentials_from_env()
     db.init_db()

@@ -364,24 +364,30 @@ def _temporary_public_video_url(video_path: Path) -> Iterator[str]:
     tunnel_base = ""
     registered = False
     stop_drain = threading.Event()
+    import queue
+    line_q: queue.Queue[str] = queue.Queue()
 
     def _drain_stdout() -> None:
         while not stop_drain.is_set() and proc.poll() is None:
             if proc.stdout:
-                if not proc.stdout.readline():
+                line = proc.stdout.readline()
+                if not line:
                     break
+                line_q.put(line)
             else:
                 break
+
+    threading.Thread(target=_drain_stdout, daemon=True).start()
 
     try:
         deadline = time.time() + 30.0
         url_re = re.compile(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com")
         while time.time() < deadline:
-            if proc.poll() is not None:
+            if proc.poll() is not None and line_q.empty():
                 break
-            line = proc.stdout.readline() if proc.stdout else ""
-            if not line:
-                time.sleep(0.1)
+            try:
+                line = line_q.get(timeout=0.5)
+            except queue.Empty:
                 continue
             m = url_re.search(line)
             if m:
@@ -393,9 +399,6 @@ def _temporary_public_video_url(video_path: Path) -> Iterator[str]:
 
         if not tunnel_base:
             raise RuntimeError("Could not start cloudflared Quick Tunnel for Instagram video upload.")
-
-        # Keep draining stdout in background so cloudflared never blocks on full pipe buffer
-        threading.Thread(target=_drain_stdout, daemon=True).start()
 
         host = tunnel_base.replace("https://", "").split("/")[0]
         public_url = f"{tunnel_base}{expected_path}"

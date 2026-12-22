@@ -260,8 +260,12 @@ def upload_video_to_youtube(
     )
 
     response = None
-    while response is None:
+    for _ in range(120):
         _, response = request.next_chunk()
+        if response is not None:
+            break
+    if response is None:
+        raise RuntimeError("YouTube resumable upload did not complete within chunk limit.")
 
     video_id = response["id"]
     return {
