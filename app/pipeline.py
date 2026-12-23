@@ -217,16 +217,17 @@ def run_autonomous_video_job(
                 )
             db.add_log(f"Using topic: {topic}", video_id=video_id)
 
-        # Auto-fetch 1 Vision-verified custom hero visual when user didn't upload photos (zero mismatch!)
+        # Auto-fetch 2 Vision-verified atmospheric cinema B-roll photos (bg_main + bg_payoff)
         engine_choice = str(settings.get("render_engine") or "hyperframes").strip().lower()
-        if not uploaded_images and engine_choice == "hyperframes":
+        broll_images: dict[str, Any] = {}
+        if engine_choice == "hyperframes":
             try:
-                hero_img = visual_fetcher.fetch_verified_hero_image(topic=topic, angle=angle, api_key=api_key)
-                if hero_img:
-                    uploaded_images = [hero_img]
-                    db.add_log(f"Attached Vision-verified AI hero visual: {hero_img.get('subject', '')}", video_id=video_id)
+                broll_images = visual_fetcher.fetch_cinema_broll_pair(topic=topic, angle=angle, api_key=api_key)
+                if broll_images:
+                    desc_list = [f"{k}:{v.get('subject', '')}" for k, v in broll_images.items()]
+                    db.add_log(f"Attached Vision-verified cinema B-roll ({', '.join(desc_list)})", video_id=video_id)
             except Exception:
-                pass
+                broll_images = {}
 
         # Resolve concrete visual style (auto_mix rotates so consecutive videos vary!)
         existing_row = db.get_video(video_id) if video_id is not None else None
@@ -305,6 +306,7 @@ def run_autonomous_video_job(
                 show_subtitles=bool(settings.get("show_subtitles", 0)),
                 ig_cta_handle=str(settings.get("ig_cta_handle") or "@abcd_coder"),
                 uploaded_images=uploaded_images,
+                broll_images=broll_images,
                 on_stage=on_stage,
             )
         else:

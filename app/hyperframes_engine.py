@@ -754,23 +754,35 @@ def _select_scene_sfx(
         dur = cut_windows[i][1] - cut_windows[i][0]
         chosen = ""
 
-        if sc.get("cp_layout") in ("phone","stamp"):
-            phone=sc["cp_layout"]=="phone"
-            chosen=_pick(["sfx_delete_click.wav","click-soft.mp3"] if phone else ["sfx_sub_hit.wav","impact-bass-1.mp3"])
-            if chosen:events.append((round(t_start+dur*(.52 if phone else .54),3),avail_sfx[chosen],.32))
-        elif i == 0:
-            # Softer controlled opening sub impact + crisp riser lead
+        layout_kind = str(sc.get("world") or sc.get("cp_layout") or "").strip().lower()
+        if layout_kind in ("opener", "stamp"):
             chosen = _pick(["sfx_sub_hit.wav", "impact-bass-1.mp3"])
             if chosen:
-                events.append((round(t_start + 0.03, 3), avail_sfx[chosen], 0.36))
-        elif i == n - 1:
+                events.append((round(t_start + 0.06, 3), avail_sfx[chosen], 0.40))
+        elif layout_kind in ("openscreen", "phone"):
+            chosen = _pick(["click-soft.mp3", "sfx_delete_click.wav"])
+            if chosen:
+                events.append((round(t_start + dur * 0.46, 3), avail_sfx[chosen], 0.44))
+        elif layout_kind in ("evidence", "type"):
+            chosen = _pick(["pop.mp3", "sparkle.mp3"])
+            if chosen:
+                events.append((round(t_start + 0.36, 3), avail_sfx[chosen], 0.34))
+        elif layout_kind in ("split", "compare"):
+            chosen = _pick(["whoosh-short.mp3", "sfx_swipe.wav"])
+            if chosen:
+                events.append((round(t_start + 0.06, 3), avail_sfx[chosen], 0.38))
+        elif layout_kind in ("rules", "steps", "flow"):
+            chosen = _pick(["chime.mp3", "sfx_shield_lock.wav"])
+            if chosen:
+                events.append((round(t_start + 0.25, 3), avail_sfx[chosen], 0.36))
+        elif layout_kind in ("closer", "end") or i == n - 1:
             # Short crisp CTA click + short branded chime
             c_btn = "click-soft.mp3" if "click-soft.mp3" in avail_sfx else ("click.mp3" if "click.mp3" in avail_sfx else "sfx_delete_click.wav")
             c_end = "sfx_brand_chime.wav" if "sfx_brand_chime.wav" in avail_sfx else ("notification.mp3" if "notification.mp3" in avail_sfx else "")
             if c_btn and c_btn in avail_sfx:
                 events.append((round(t_start + 0.22, 3), avail_sfx[c_btn], 0.40))
             if c_end:
-                events.append((round(t_start + 0.42, 3), avail_sfx[c_end], 0.46))
+                events.append((round(t_start + 0.38, 3), avail_sfx[c_end], 0.44))
             chosen = f"{c_btn}+{c_end}".strip("+")
         elif first_sol_idx > 1 and i == first_sol_idx - 1 and "riser.mp3" in avail_sfx:
             chosen = "riser.mp3"
@@ -1425,7 +1437,7 @@ def _write_scene_html(
     photo_assets: dict[str, dict[str, Any]] | None = None,
 ) -> None:
     if sc.get("cp_layout"):
-        return shorts_director.render(dest,idx,sc,spoken_line,dur,theme,font_css,t_start,phrases,show_subtitles,photo_assets)
+        return shorts_director.render(dest,idx,sc,spoken_line,dur,theme,font_css,t_start,phrases,show_subtitles,photo_assets,total_dur=total_dur)
     markup, anim_js = _build_scene_body_and_anim(
         idx, sc, spoken_line, dur, theme,
         jaw_keys=jaw_keys, t_start=t_start, total_dur=total_dur,
@@ -2249,6 +2261,7 @@ def render_hyperframes_video(
     show_subtitles: bool = False,
     ig_cta_handle: str = "@abcd_coder",
     uploaded_images: list[dict[str, Any]] | None = None,
+    broll_images: dict[str, dict[str, Any]] | None = None,
     on_stage: Callable[[str, str], None] | None = None,
 ) -> dict[str, Any]:
     """Generate a complete HyperFrames 9:16 composition + Gemini 3.8 voiceover + SFX/BGM and render MP4."""
@@ -2346,6 +2359,23 @@ def render_hyperframes_video(
                 "focal_point": str(im.get("focal_point") or "center"),
                 "subject": str(im.get("subject") or ""),
             }
+    if broll_images:
+        broll_dir = proj_dir / "assets" / "broll"
+        broll_dir.mkdir(parents=True, exist_ok=True)
+        for bk, binfo in broll_images.items():
+            bsrc = Path(str((binfo or {}).get("path") or ""))
+            if bsrc.is_file():
+                bdst_name = f"{bk}{bsrc.suffix.lower() or '.jpg'}"
+                shutil.copyfile(bsrc, broll_dir / bdst_name)
+                photo_assets[bk] = {"rel": f"assets/broll/{bdst_name}", "subject": str(binfo.get("subject") or "")}
+
+    # Build master audio mix first so comp_dur & final cut match mix.wav exact frame length
+    _build_audio_mix_wav(proj_dir, total_dur, sfx_events, env)
+    with wave.open(str(proj_dir / "audio" / "mix.wav"), "rb") as _wf:
+        mix_dur = _wf.getnframes() / float(_wf.getframerate() or 48000)
+    comp_dur = min(total_dur, mix_dur) if mix_dur > 1.0 else total_dur
+    if cut_windows:
+        cut_windows[-1] = (cut_windows[-1][0], max(cut_windows[-1][0] + 0.5, comp_dur), cut_windows[-1][2])
 
     # 4. Build sub-compositions (1 per cut) with voice-energy lip sync, captions, cue_list & captions.srt
     scene_hosts: list[str] = []
@@ -2370,7 +2400,7 @@ def render_hyperframes_video(
             jaw_keys=jaw_keys,
             font_css=font_css,
             t_start=t_start,
-            total_dur=total_dur,
+            total_dur=comp_dur,
             caps=str(line_timings[idx].get("caps") or ""),
             show_subtitles=show_subtitles,
             phrases=line_timings[idx].get("phrases"),
@@ -2398,19 +2428,18 @@ def render_hyperframes_video(
         for a,b,phrase in shorts_director.chunks(line_timings[idx],t_start,t_end):
             srt_blocks.append(f"{len(srt_blocks)+1}\n{_format_srt_ts(a)} --> {_format_srt_ts(b)}\n{phrase}\n")
 
-    # Save cue_list.json & captions/captions.srt + mix -14 LUFS 48kHz Stereo audio/mix.wav
+    # Save cue_list.json & captions/captions.srt
     (proj_dir / "cue_list.json").write_text(json.dumps(cue_list, indent=2, ensure_ascii=False), encoding="utf-8")
     (proj_dir / "captions").mkdir(parents=True, exist_ok=True)
     (proj_dir / "captions" / "captions.srt").write_text("\n".join(srt_blocks), encoding="utf-8")
-    _build_audio_mix_wav(proj_dir, total_dur, sfx_events, env)
     if storyboard[0].get("cp_layout"):
         captions_host = ""
     else:
-        _write_hud_html(proj_dir / "compositions" / "hud.html", total_dur, theme, font_css=font_css)
+        _write_hud_html(proj_dir / "compositions" / "hud.html", comp_dur, theme, font_css=font_css)
         captions_host = (
             f'      <div id="hud" class="clip" data-composition-id="hud" '
             f'data-composition-src="compositions/hud.html" data-start="0" '
-            f'data-duration="{total_dur:.3f}" data-track-index="6" data-track-kind="graphics" '
+            f'data-duration="{comp_dur:.3f}" data-track-index="6" data-track-kind="graphics" '
             f'data-width="1080" data-height="1920"></div>'
         )
     # 5. Assemble root index.html following exact HyperFrames + hyperframes-hindi-reels contract
@@ -2423,9 +2452,9 @@ def render_hyperframes_video(
     <style>
       {font_css}
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-      html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {theme['ground']}; font-family: {theme['font']}; }}
+      html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {'#07080d' if storyboard[0].get('cp_layout') else theme['ground']}; font-family: {theme['font']}; }}
       #root {{ position: relative; width: 1080px; height: 1920px; }}
-      .bg-base {{ position: absolute; inset: 0; background: {theme['ground']}; }}
+      .bg-base {{ position: absolute; inset: 0; background: {'#07080d' if storyboard[0].get('cp_layout') else theme['ground']}; }}
     </style>
   </head>
   <body>
@@ -2433,14 +2462,14 @@ def render_hyperframes_video(
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="{total_dur:.3f}"
+      data-duration="{comp_dur:.3f}"
       data-width="1080"
       data-height="1920"
     >
       <div class="bg-base"></div>
 {chr(10).join(scene_hosts)}
 {captions_host}
-      <audio id="mix" class="clip" src="audio/mix.wav" data-start="0" data-duration="{total_dur:.3f}" data-track-index="2" data-volume="1.0"></audio>
+      <audio id="mix" class="clip" src="audio/mix.wav" data-start="0" data-duration="{comp_dur:.3f}" data-track-index="2" data-volume="1.0"></audio>
     </div>
     <script>
       window.__timelines["main"] = gsap.timeline({{ paused: true }});
@@ -2486,7 +2515,7 @@ def render_hyperframes_video(
         raise RuntimeError(f"HyperFrames render produced missing/empty MP4 at {local_render}")
 
     final_output = OUTPUT_DIR / f"hf_{video_id}_{slug}.mp4"
-    qa=shorts_director.check_export(local_render,total_dur,env)
+    qa=shorts_director.check_export(local_render,comp_dur,env)
     (proj_dir / "export-check.json").write_text(json.dumps(qa,indent=2),encoding="utf8")
     shutil.copyfile(local_render, final_output)
 
@@ -2543,18 +2572,34 @@ def render_hyperframes_video(
             if "sfx_brand_chime.wav" in ig_avail:
                 cta_events.append((0.40, ig_avail["sfx_brand_chime.wav"], 0.46))
             _build_audio_mix_wav(ig_proj, cta_dur, cta_events, env)
+            with wave.open(str(ig_proj / "audio" / "mix.wav"), "rb") as _iwf:
+                ig_mix_dur = _iwf.getnframes() / float(_iwf.getframerate() or 48000)
+            cta_comp_dur = min(cta_dur, ig_mix_dur) if ig_mix_dur > 0.5 else cta_dur
+
+            ig_photo_assets: dict[str, dict[str, Any]] = {}
+            if broll_images:
+                ig_broll = ig_proj / "assets" / "broll"
+                ig_broll.mkdir(parents=True, exist_ok=True)
+                for bk, binfo in broll_images.items():
+                    bsrc = Path(str((binfo or {}).get("path") or ""))
+                    if bsrc.is_file():
+                        bdst_name = f"{bk}{bsrc.suffix.lower() or '.jpg'}"
+                        shutil.copyfile(bsrc, ig_broll / bdst_name)
+                        ig_photo_assets[bk] = {"rel": f"assets/broll/{bdst_name}", "subject": str(binfo.get("subject") or "")}
 
             t_cut = float(cut_windows[-1][0])
-            ig_total_span = t_cut + cta_dur
+            ig_total_span = t_cut + cta_comp_dur
             ig_sc = dict(storyboard[-1])
             ig_sc.update({
                 "scene_type": "cta_subscribe",
+                "world": "closer",
+                "cp_layout": "closer",
                 "badge": "FOLLOW US",
                 "big_word": ig_clean.upper(),
                 "danger": False,
                 "handle": ig_clean,
-                "cta_label": "FOLLOW NOW ✨",
-                "cta_eyebrow": "INSTAGRAM TECH REELS",
+                "cta_label": "FOLLOW NOW",
+                "cta_eyebrow": "SAVE THIS REEL",
                 "card_lines": [f"Follow {ig_clean}", "Daily Tech & AI", "Save & Share"],
             })
             _write_scene_html(
@@ -2562,7 +2607,7 @@ def render_hyperframes_video(
                 idx=max(0, n_cuts - 1),
                 sc=ig_sc,
                 spoken_line=ig_line_text,
-                dur=cta_dur,
+                dur=cta_comp_dur,
                 theme=theme,
                 jaw_keys=_extract_jaw_keyframes(ig_proj / "assets" / "narration.wav", 0.0, cta_dur),
                 font_css=cta_font_css,
@@ -2572,10 +2617,11 @@ def render_hyperframes_video(
                 show_subtitles=show_subtitles,
                 phrases=cta_timings[0].get("phrases") if cta_timings else None,
                 is_last=True,
+                photo_assets=ig_photo_assets,
             )
             _write_hud_html(
                 ig_proj / "compositions" / "hud.html",
-                cta_dur,
+                cta_comp_dur,
                 theme,
                 font_css=cta_font_css,
                 start_offset=t_cut,
@@ -2586,14 +2632,14 @@ def render_hyperframes_video(
   <head>
     <meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-    <style>{cta_font_css} *{{margin:0;padding:0;box-sizing:border-box}} html,body{{width:1080px;height:1920px;overflow:hidden;background:{theme['ground']};font-family:{theme['font']}}} #root{{position:relative;width:1080px;height:1920px}} .bg-base{{position:absolute;inset:0;background:{theme['ground']}}}</style>
+    <style>{cta_font_css} *{{margin:0;padding:0;box-sizing:border-box}} html,body{{width:1080px;height:1920px;overflow:hidden;background:{'#07080d' if ig_sc.get('cp_layout') else theme['ground']};font-family:{theme['font']}}} #root{{position:relative;width:1080px;height:1920px}} .bg-base{{position:absolute;inset:0;background:{'#07080d' if ig_sc.get('cp_layout') else theme['ground']}}}</style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="{cta_dur:.3f}" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{cta_comp_dur:.3f}" data-width="1080" data-height="1920">
       <div class="bg-base"></div>
-      <div id="scene_00" class="clip" data-composition-id="scene_00" data-composition-src="compositions/scene_00.html" data-start="0" data-duration="{cta_dur:.3f}" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
-      <div id="hud" class="clip" data-composition-id="hud" data-composition-src="compositions/hud.html" data-start="0" data-duration="{cta_dur:.3f}" data-track-index="6" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
-      <audio id="mix" class="clip" src="audio/mix.wav" data-start="0" data-duration="{cta_dur:.3f}" data-track-index="2" data-volume="1.0"></audio>
+      <div id="scene_00" class="clip" data-composition-id="scene_00" data-composition-src="compositions/scene_00.html" data-start="0" data-duration="{cta_comp_dur:.3f}" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="hud" class="clip" data-composition-id="hud" data-composition-src="compositions/hud.html" data-start="0" data-duration="{cta_comp_dur:.3f}" data-track-index="6" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <audio id="mix" class="clip" src="audio/mix.wav" data-start="0" data-duration="{cta_comp_dur:.3f}" data-track-index="2" data-volume="1.0"></audio>
     </div>
     <script>window.__timelines["main"] = gsap.timeline({{ paused: true }});</script>
   </body>

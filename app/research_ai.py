@@ -370,11 +370,11 @@ def generate_script_and_storyboard(
     direction: str = "legacy",
 ) -> dict[str, Any]:
     """Generate YouTube/IG metadata + 9-11 fast-paced cuts + self-rated script + Inside Out storyboard."""
-    num_cuts = 9 if target_duration <= 34 else 10 if target_duration <= 44 else 11
+    num_cuts = 6
     if direction in ROUTES:
-        num_cuts=max(5,round(target_duration / {"guide":4.4,"editorial":4.9,"contrast":3.9,"checklist":3.6,"evidence":4.2,"journey":4.6}[direction]))
-    word_budget=f"{round(target_duration*1.95)}-{round(target_duration*2.28)}"
-    brief=ROUTES.get(direction,("Use the standard presenter layout.",""))[0]
+        num_cuts = max(5, min(7, round(target_duration / {"guide": 4.8, "editorial": 5.0, "contrast": 4.8, "checklist": 4.6, "evidence": 4.8, "journey": 5.0}[direction])))
+    word_budget = f"{round(target_duration * 1.9)}-{round(target_duration * 2.2)}"
+    brief = ROUTES.get(direction, ("Use the Genuine Cinema Studio multi-world flow.", ""))[0]
     lang_norm = language.lower().strip()
     if lang_norm == "english":
         lang_rules = (
@@ -409,7 +409,13 @@ Create a complete short-video package:
 - Target Duration: ~{target_duration} seconds
 - Total Spoken Word Budget: {word_budget} spoken words across all cuts combined
 - Visual direction: {brief}
-- Add "layout" per cut. Select flow only for sequential events, compare for a genuine pair, steps for ordered tasks, phone for a mobile example, stamp for status, type for a key takeaway. For compare give both left_label and right_label and exactly two related card_lines. For flow supply 2-3 short connected labels. Use ASCII or Roman Hinglish on cards, one short thought per row. Never put code fragments into an unrelated illustration.
+- Visual World Selection ("world" + "layout" per cut — mix ALL 4 Genuine Cinema Studio worlds, NEVER repeat plain rectangular bullet cards back-to-back!):
+  - Cut 0 MUST use "world": "opener" — set "big_word" to a raw punchy 3-4 word cinema headline (e.g. "FREE CABLE ZERO SAFETY", "1 CLICK DATA LEAK"), "badge" = 2-word field stamp ("FIELD CHECK"), "sub_badge" = bold urgent category ("PUBLIC USB WARNING").
+  - Evidence beats ("world": "evidence"): Documentary sheet cutout — "card_title" is the mechanism header, "card_lines[0]" is the neutral context/fact, "card_lines[1]" MUST be the single critical hidden trigger highlighted by a yellow marker sweep.
+  - Contrast beats ("world": "split"): Real-world top/bottom Threat vs Safe split — provide "left_label" ("RISK ZONE" or "OLD WAY"), "right_label" ("SAFE ROUTE" or "PRO TIP"), and EXACTLY 2 TRUE OPPOSITES in "card_lines" ([short danger/mistake under 28 chars, short SAFE fix under 28 chars]). Never put two dangers in a split!
+  - Interactive UI beats ("world": "openscreen"): Realistic Phone/App Settings screen zoomed smoothly onto the 3rd option — "sub_badge" = app/setting category ("USB PREFERENCES"), "card_title" = menu title ("Use USB for"), "card_lines" = 3 crisp UI options where "card_lines[2]" is the highlighted target action (tapped cleanly by cursor!).
+  - Action/Rule beats ("world": "rules"): Crisp 01 / 02 / 03 numbered translucent bars over atmospheric payoff photo — "card_title" <= 22 chars, "card_lines" = 2-3 super crisp actionable steps (ASCII/Roman Hinglish, zero broken emoji).
+  - Final cut MUST use "world": "closer" — CTA closer pointing to {handle_clean}.
 - Exact Cut Count: {num_cuts} cuts
 - Closer CTA Channel Name: {handle_clean}
 
@@ -418,12 +424,12 @@ Narration, Content Accuracy & Ear-First Rules:
 - Content Accuracy (CRITICAL): Verify every technical, database & cybersecurity claim against official documentation. NEVER invent false return values or misleading crash claims (for example: MongoDB `deleteOne()` returns `{{ acknowledged: true, deletedCount: 0 }}`, NOT `undefined`, and does NOT auto-crash the server; OTP guessing requires rate-limit absence and differs from phishing; NEVER invent fake metrics like "99.9% uptime" without real data).
 - Code & Comparison Integrity: Every line in `card_lines` must be syntactically valid and directly match the narration. For `"split_vs"`, `card_lines[0]` (UNSAFE) and `card_lines[1]` (SAFE) MUST be two complete, valid, meaningful statements (NEVER a broken half-fragment like `"try {{"` vs `"await deleteItem();"`).
 - Display & Audio Consistency: Keep English technical terms consistent between `"text"` and `"tts"` (e.g. if `"text"` says `"delete"`, `"tts"` also says `"delete"`, not `"deletion"`).
-- Cut 1 MUST open IMMEDIATELY with an accurate, curiosity-driven 1-4 second scroll-stop hook. SKIP all introductions, greetings ("Hello guys"), and channel logos before the hook.
-- Follow ONE familiar concrete example throughout all cuts, showing clear cause-and-effect!
-- Cut {num_cuts} MUST end by telling viewers to SUBSCRIBE to {handle_clean} (for Hinglish: "Aise hi tech videos ke liye {handle_clean} ko subscribe zaroor karein!", and in "tts": "ऐसे ही tech videos के लिए {handle_spoken} को subscribe ज़रूर करें!").
-- Keep each cut crisp (about {max(4,round(target_duration*2.1/num_cuts))} spoken words) so dynamic captions stay <= 2 lines (3-7 words per phrase) and total spoken audio stays tight.
+- Cut 1 MUST open IMMEDIATELY with an accurate, curiosity-driven 1-4 second scroll-stop hook phrased like a relatable friend calling out a habit (e.g., "Abhi bhi public Wi-Fi pe auto-connect ON rakha hai?", "Kya aap bhi PDF banane mein 1 ghanta waste karte ho?"). SKIP all introductions, greetings ("Hello guys"), and channel logos before the hook.
+- Follow ONE familiar concrete example throughout all cuts using brisk action verbs ("Settings kholo", "Tap karo", "Bas ek click!") — sound like an energetic creator showing a friend a live trick on their phone, NOT a boring textbook or robot!
+- Cut {num_cuts} MUST end by telling viewers to SUBSCRIBE to {handle_clean} (for Hinglish: "Aise hi kaam ke tech hacks ke liye {handle_clean} ko subscribe zaroor karein!", and in "tts": "ऐसे ही काम के tech hacks के लिए {handle_spoken} को subscribe ज़रूर करें!").
+- Keep each cut crisp (about {max(4,round(target_duration*2.1/num_cuts))} spoken words) so dynamic captions stay bold and punchy (2-5 words per chunk).
 - NEVER put "Voice Direction:", "Scene:", speaker names, or stage directions in "text" or "tts".
-- "caps": Uppercase 1-3 short chunks separated by " | ", with EXACTLY ONE word per chunk prefixed with "*" for highlight (e.g. "*RUKO! | YEH *RULE | *JAAN LO!"). Keep caption words in Roman/English letters only.
+- "caps": Uppercase 1-3 short chunks separated by " | ", with EXACTLY ONE word per chunk prefixed with "*" for highlight (e.g. "*RUKO! | *ABHI BHI? | *YEH KARO!"). Keep caption words in Roman/English letters only.
 
 Storyboard Rules (1 storyboard item per cut, matching index 0..{num_cuts - 1}):
 CRITICAL: Every single cut MUST visually show the EXACT action, tool, screen, code, UI, or concept spoken in that cut's "text"! Choose the best matching "scene_type" from:
@@ -447,9 +453,9 @@ CRITICAL: Every single cut MUST visually show the EXACT action, tool, screen, co
 Strict Rules:
 - Cut 0 MUST use "hook_headline".
 - Last cut MUST use "cta_subscribe".
-- "card_title": Exact URL, filename, tool name, or UI header matching spoken words (max 28 chars, e.g. "https://v0.dev", "prompt_box.ai", "portfolio.vercel.app").
-- "card_lines": 2 to 3 EXACT lines shown inside that browser/prompt/code/chat/website/table (each max 30 chars, realistic & specific to what narrator is saying!).
-- "badge" (max 22 chars) & "sub_badge" (max 24 chars): crisp contextual pills.
+- "card_title": Punchy 2-4 word headline matching spoken words (max 22 chars, e.g. "ABHI BHI BROWSER?", "01 WI-FI SETTINGS", "AUTO-CONNECT OFF").
+- "card_lines": 2 to 3 EXACT short action rows shown inside the phone/card/flow (each max 24 chars, realistic & specific to what narrator is saying!).
+- "badge" (max 18 chars) & "sub_badge" (max 22 chars): crisp contextual eyebrow pills (e.g. "HIDDEN SETTING", "STEP 01", "SAVE TIME").
 - "big_word" (max 14 chars): punchy headline number/word ("60 SEC", "₹0 FREE", "LIVE!", "HACKED!").
 - "left_label" & "right_label" (max 16 chars): used in "split_vs" / "network_packet".
 - "danger": true if showing a threat/warning/mistake, false otherwise.
@@ -465,15 +471,16 @@ Return ONLY valid JSON:
       "tts": "Spoken TTS text",
       "caps": "CHUNK *ONE | CHUNK *TWO",
       "scene_type": "hook_headline",
-      "layout": "choose by the meaning of this cut",
+      "world": "opener",
+      "layout": "opener",
       "bg": "xray",
-      "badge": "60 SEC WEBSITE",
-      "sub_badge": "NO CODING NEEDED",
-      "big_word": "60 SEC!",
+      "badge": "FIELD CHECK",
+      "sub_badge": "60 SEC WEBSITE",
+      "big_word": "1 CLICK LIVE SITE!",
       "card_title": "https://v0.dev",
       "card_lines": ["Build portfolio site", "Auto React + Tailwind", "Deploy in 1 click"],
-      "left_label": "PROMPT",
-      "right_label": "LIVE SITE",
+      "left_label": "RISK ZONE",
+      "right_label": "SAFE ROUTE",
       "danger": false
     }}
   ]
@@ -515,21 +522,22 @@ Return ONLY valid JSON:
             bg = "bg"
 
         raw_lines = c.get("card_lines") or []
-        card_lines = [str(x)[:32] for x in raw_lines[:3] if str(x).strip()]
+        card_lines = [str(x)[:36] for x in raw_lines[:3] if str(x).strip()]
         if not card_lines:
             card_lines = [text[:30]]
 
         storyboard.append({
-            "layout": str(c.get("layout") or ""),
+            "world": str(c.get("world") or c.get("layout") or ""),
+            "layout": str(c.get("layout") or c.get("world") or ""),
             "scene_type": st,
             "bg": bg,
             "badge": str(c.get("badge") or "")[:24],
             "sub_badge": str(c.get("sub_badge") or "")[:26],
-            "big_word": str(c.get("big_word") or "")[:14],
+            "big_word": str(c.get("big_word") or "")[:28],
             "card_title": str(c.get("card_title") or "SYSTEM")[:30],
             "card_lines": card_lines,
-            "left_label": str(c.get("left_label") or "BEFORE")[:18],
-            "right_label": str(c.get("right_label") or "AFTER")[:18],
+            "left_label": str(c.get("left_label") or "RISK ZONE")[:18],
+            "right_label": str(c.get("right_label") or "SAFE ROUTE")[:18],
             "danger": bool(c.get("danger", False)),
             "photo_ref": str(c.get("photo_ref") or ""),
             "handle": handle_clean,
